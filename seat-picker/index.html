@@ -14,6 +14,10 @@ h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--big);font-weight:400;line-height:
 button,select,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 .pic.wh{height:auto!important;width:min(340px,100%);margin-inline:auto}
+main .card h3{font-size:22px;margin-bottom:10px}
+.stabs{display:grid;gap:8px}.stabs button{text-align:left;min-height:50px;border-radius:18px;padding:0 18px;font:400 20px var(--big);background:#e6dffc}.stabs button[aria-pressed=true]{background:var(--ink);color:#fff}.seg.white button[aria-pressed=false]{background:#fff}
+.pal{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}.rec{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;text-align:left;width:100%;min-height:60px;padding:12px 22px}.rec b{font:400 22px var(--big);min-width:6em}.rec span:nth-child(2){flex:1}
+.cnt{border-collapse:separate;border-spacing:2px;font-size:15px}.cnt td{min-width:30px;height:30px;text-align:center;border-radius:8px;background:var(--bg);font-weight:700}.cnt thead td{background:none}.cnt thead th{vertical-align:bottom;padding:4px 0}.cnt thead span{writing-mode:vertical-rl;text-orientation:upright;letter-spacing:-2px;font-weight:500;font-size:14px}.cnt tbody th{position:sticky;left:0;background:#fff;text-align:left}.cnt tbody button{min-height:30px;padding:0 10px 0 4px;font-weight:700;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}.cnt .me{background:#e2dcef}.cnt .n1{background:#cdeedd}.cnt .n2{background:#ffe48a}.cnt .n3{background:#ffb9ac}.cnt .fb{border-left:8px solid #fff}
 [hidden]{display:none!important}label:focus-within:has(input[type=file]){outline:4px solid var(--ink)}
 .vow{background:#cdeedd;text-align:center;gap:24px;min-height:100dvh;overflow:hidden;padding-bottom:0}.vow>div{display:flex}.vow h1{font-size:clamp(44px,7vw,92px);line-height:1.15;margin-top:auto}.vow p{font-size:clamp(19px,2vw,26px)}.vow .b{align-self:center}.vow>svg{width:min(700px,100%);margin:auto auto 0;display:block;overflow:visible}
 :focus-visible{outline:4px solid var(--ink);outline-offset:3px}
@@ -94,7 +98,7 @@ dialog::backdrop{background:rgba(43,37,64,.5)}
 dialog h2{font-size:34px}dialog h3{font-size:22px;margin-bottom:8px}
 dialog form,dialog .col{display:flex;flex-direction:column;gap:18px}
 .card{background:#fff;border-radius:26px;padding:20px 22px}
-textarea,select,input[type=password],input[type=text]{width:100%;border:3px solid #e2dcef;border-radius:18px;background:#fff;padding:10px 14px;min-height:50px;font-size:18px}
+textarea,select,input[type=password],input[type=date],input[type=text]{width:100%;border:3px solid #e2dcef;border-radius:18px;background:#fff;padding:10px 14px;min-height:50px;font-size:18px}
 textarea{min-height:130px;resize:vertical;line-height:1.6}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;padding:0 16px;border-radius:99px;background:#fff;font-weight:700;display:inline-flex;align-items:center;gap:8px}
@@ -174,7 +178,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Math.random().toString(36).slice(2,9);
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({at:0,cls:'우리 반',kids:[],lay:{shape:'two',rows:4,cols:3,per:2,size:4,caps:{},odd:'alone',avoid:true},sec:{on:false,pin:'',pair:[],apart:[],place:[]},hist:[]});
+const fresh=()=>({at:0,cls:'우리 반',kids:[],lay:{shape:'two',rows:4,cols:3,per:2,size:4,caps:{},odd:'alone',avoid:true},sec:{on:false,pin:'',pair:[],apart:[],place:[],fair:true,map:{},sig:'',mapOn:false,plans:[]},hist:[]});
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const norm=o=>{const f=fresh();return {...f,...o,lay:{...f.lay,...o.lay},sec:{...f.sec,...o.sec}}};
 let S=fresh(),V='gate',Gm=null,run=0,CID=null,CL=[],ME=null,dirty=false,pt;
@@ -208,7 +212,7 @@ function solve(ids,ds,con){
  const par=Object.fromEntries(ids.map(i=>[i,i])),find=i=>par[i]===i?i:find(par[i]),set=()=>Object.fromEntries(ids.map(i=>[i,new Set()])),bad=set(),want=set();
  con.pair.filter(both).forEach(([a,b])=>{if(single){want[a].add(b);want[b].add(a)}else par[find(a)]=find(b)});
  con.apart.filter(both).forEach(([a,b])=>{bad[a].add(b);bad[b].add(a)});
- const pl=Object.fromEntries(con.place.filter(p=>inn.has(p[0]))),fix={},ban=con.ban||{};
+ const pl=Object.fromEntries(con.place.filter(p=>inn.has(p[0]))),fix={...con.fix},ban=con.ban||{};
  for(const i in pl)if(pl[i][0]==='#'){const n=+pl[i].slice(1)-1;if(n>=q||Object.values(fix).includes(n))return null;fix[i]=n}
  const ok=(i,k)=>{const d=ds[k];if(i in fix)return fix[i]>=start[k]&&fix[i]<start[k]+d.c;if(ban[i]===d.x+','+d.y)return false;
   return pl[i]==='front'?d.y===ys[0]:pl[i]==='front2'?ys.indexOf(d.y)<2:pl[i]==='back'?d.y+d.h===end:pl[i]==='solo'?d.c===1:true};
@@ -227,10 +231,36 @@ function solve(ids,ds,con){
   if(go()){const res=Array(q);at.forEach((m,k)=>{const free=[];m.forEach(i=>{if(i in fix)res[fix[i]]=i});for(let s=start[k];s<start[k]+ds[k].c;s++)if(res[s]===undefined)free.push(s);const f=shuf(free);m.forEach(i=>{if(!(i in fix))res[f.pop()]=i})});return res}}
  return null}
 const NONE={pair:[],apart:[],place:[]};
-const lastPairs=()=>{const h=S.hist[0],o=[];let q=0;h?.ds.forEach(x=>{for(let a=0;a<x.c;a++)for(let b=a+1;b<x.c;b++)o.push([h.ids[q+a],h.ids[q+b]]);q+=x.c});return o};
-const lastSpot=()=>{const h=S.hist[0],o={};let q=0;h?.ds.forEach(x=>{for(let a=0;a<x.c;a++)o[h.ids[q++]]=x.x+','+x.y});return o};
-function arrange(){const ids=here().map(k=>k.id),ds=plan(ids.length);if(!ds)return null;
- const c=S.sec.on?S.sec:NONE,same=(p,r)=>p.includes(r[0])&&p.includes(r[1]);
+const day0=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const kd=t=>new Date(t).toLocaleDateString('ko-KR',{month:'long',day:'numeric'}),key2=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+/* 책상 모양으로 짝 기록(p)과 모둠 기록(g)을 나눈다 */
+const kindOf=ds=>ds.some(d=>d.h===2&&d.w>1)?'g':'p';
+const mates=(h,f)=>{let q=0;h.ds.forEach(x=>{for(let a=0;a<x.c;a++)for(let b=a+1;b<x.c;b++)if(h.ids[q+a]&&h.ids[q+b])f(h.ids[q+a],h.ids[q+b]);q+=x.c})};
+const rows=ds=>[Math.min(...ds.map(d=>d.y)),Math.max(...ds.map(d=>d.y+d.h))];
+/* 지금까지의 기록을 센다. 기록은 최근 것이 앞에 있다 */
+function tally(){const t={p:{},g:{},front:{},back:{}};S.hist.forEach((h,ago)=>{const k=t[kindOf(h.ds)];mates(h,(a,b)=>{const o=k[key2(a,b)]??={n:0,at:h.at,ago};o.n++});
+  if(!h.loose){const [f,e]=rows(h.ds);let q=0;if(e-f>1)h.ds.forEach(d=>{for(let i=0;i<d.c;i++){const x=h.ids[q++];if(!x)continue;if(d.y===f)t.front[x]=(t.front[x]||0)+1;else if(d.y+d.h===e)t.back[x]=(t.back[x]||0)+1}})}});return t}
+const lastPairs=()=>{const o=[];if(S.hist[0])mates(S.hist[0],(a,b)=>o.push([a,b]));return o};
+const lastSpot=()=>{const h=S.hist[0],o={};let q=0;if(h&&!h.loose)h.ds.forEach(x=>{for(let a=0;a<x.c;a++)o[h.ids[q++]]=x.x+','+x.y});return o};
+/* 미리 정한 자리: 책상 번호-칸 번호 → 학생 */
+const sig=(l=S.lay)=>JSON.stringify([l.shape,l.rows,l.cols,l.per,l.size,l.caps]);
+const slots=ds=>ds.flatMap(d=>[...Array(d.c)].map((_,k)=>d.d+'-'+k));
+const mapped=ds=>{const m=S.sec.map,on=new Set(here().map(k=>k.id));return S.sec.sig===sig()?slots(ds).map(k=>on.has(m[k])?m[k]:null):slots(ds).map(()=>null)};
+const withFix=(c,seat)=>{const fix={};seat.forEach((x,i)=>{if(x)fix[x]=i});const both=p=>p[0] in fix&&p[1] in fix;return {pair:c.pair.filter(p=>!both(p)),apart:c.apart.filter(p=>!both(p)),place:c.place.filter(p=>!(p[0] in fix)),fix}};
+const rules=ds=>{const c=S.sec.on?S.sec:NONE;return S.sec.on&&S.sec.mapOn?withFix(c,mapped(ds)):c};
+/* 골고루: 조건을 지키는 자리에서 시작해, 두 명씩 바꿔 보며 안 만나 본 친구끼리 앉게 다듬는다 */
+function even(ids,ds,res,c){const n=res.length,ix=Object.fromEntries(ids.map((x,i)=>[x,i])),o=ds.flatMap((d,k)=>Array(d.c).fill(k)),one=most(ds)===1,t=tally(),kd=kindOf(ds),BIG=1e6,tp=[];
+ for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(one?near(ds[o[i]],ds[o[j]]):o[i]===o[j])tp.push([i,j]);
+ const M=ids.map(()=>new Float64Array(n)),add=(a,b,v)=>{if(a in ix&&b in ix){M[ix[a]][ix[b]]+=v;M[ix[b]][ix[a]]+=v}};
+ if(!one)for(const k of['p','g'])for(const [p,v] of Object.entries(t[k]))add(...p.split('|'),(k===kd?100:12)*v.n*v.n+(k===kd?60:6)/(1+v.ago));
+ c.apart.forEach(p=>add(...p,BIG));const want=c.pair.filter(p=>p[0] in ix&&p[1] in ix).map(p=>p.map(x=>ix[x])),pl=Object.fromEntries(c.place),[f,e]=rows(ds),ys=[...new Set(ds.map(d=>d.y))].sort((a,b)=>a-b),spot=lastSpot();
+ const P=ids.map(x=>o.map((k,s)=>{const d=ds[k],p=pl[x];let v=0;if(p&&!(p[0]==='#'?s===+p.slice(1)-1:p==='front'?d.y===f:p==='front2'?ys.indexOf(d.y)<2:p==='back'?d.y+d.h===e:d.c===1))v+=BIG;if(e-f>1)v+=d.y===f?8*(t.front[x]||0)**2:d.y+d.h===e?8*(t.back[x]||0)**2:0;if(spot[x]===d.x+','+d.y)v+=20;return v}));
+ const cost=a=>{let v=0;for(const [i,j] of tp)v+=M[a[i]][a[j]];for(let i=0;i<n;i++)v+=P[a[i]][i];for(const [x,y] of want){const i=a.indexOf(x),j=a.indexOf(y);if(!(one?near(ds[o[i]],ds[o[j]]):o[i]===o[j]))v+=BIG}return v};
+ const free=[...Array(n).keys()].filter(i=>!(c.fix&&res[i] in c.fix));let best=res.map(x=>ix[x]),bs=cost(best);
+ for(let k=0;k<8;k++){const a=k?(solve(ids,ds,c)||res).map(x=>ix[x]):best.slice();let v=cost(a),go=true;while(go){go=false;for(const i of shuf(free))for(const j of shuf(free)){if(i>=j)continue;[a[i],a[j]]=[a[j],a[i]];const w=cost(a);if(w<v-1e-9){v=w;go=true}else [a[i],a[j]]=[a[j],a[i]]}}if(v<bs){bs=v;best=a.slice()}if(bs<1)break}
+ return best.map(i=>ids[i])}
+function arrange(con){const ids=here().map(k=>k.id),ds=plan(ids.length);if(!ds)return null;const c=con?.(ds)||rules(ds),same=(p,r)=>p.includes(r[0])&&p.includes(r[1]);
+ if(S.sec.fair&&S.hist.length){const res=solve(ids,ds,c);return res&&{ds,res:even(ids,ds,res,c)}}
  if(S.lay.avoid&&S.hist.length){const res=most(ds)===1?solve(ids,ds,{...c,ban:lastSpot()}):solve(ids,ds,{...c,apart:[...c.apart,...lastPairs().filter(r=>!c.pair.some(p=>same(p,r)))]});if(res)return {ds,res}}
  const res=solve(ids,ds,c);return res&&{ds,res}}
 
@@ -264,7 +294,7 @@ function home(){stop();delete $('#toast').dataset.on;V='home';Gm=null;const n=he
  app.innerHTML=`<aside class="home"><h1>오늘은<br>어디에<br>앉을까?</h1>
  <div><button class="b k lg" data-a="today" id="today">오늘의 방법 뽑기</button><p class="say" style="margin-top:12px" id="tsay">고르기 어려우면 눌러 보세요</p></div>
  <button class="scene" id="scene" aria-label="의자 친구들"><svg viewBox="0 0 440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${chair(-46,232,2.5,WHITE,'wig')+chair(270,214,2.7,PINK,'wig d1',1)+chair(118,120,2.9,BLUE,'hop')}</svg></button></aside>
- <main><div class="row"><h2 style="flex:1 1 200px;font-size:32px">놀이 ${TABS.flatMap(t=>t[1]).length}가지</h2>${S.hist.length?'<button class="b" data-a="old">지난 자리</button>':''}<button class="b" data-a="kids">${esc(S.cls)} ${n}명${out?` · 결석 ${out}`:''}</button><button class="b" data-a="lay">자리 모양</button><button class="b" data-a="acct">내 계정</button></div>
+ <main><div class="row"><h2 style="flex:1 1 200px;font-size:32px">놀이 ${TABS.flatMap(t=>t[1]).length}가지</h2><button class="b" data-a="kids">${esc(S.cls)} ${n}명${out?` · 결석 ${out}`:''}</button><button class="b" data-a="lay">자리 모양</button><button class="b" data-a="acct">내 계정</button></div>
  ${Cloud.live?'':'<p class="note">연결 전 체험 중이에요. 넣은 내용은 창을 닫으면 사라져요.</p>'}${act().length?'':'<div class="stat" style="background:#fff0b8">먼저 명단을 넣어 주세요. 한 번 넣으면 모든 놀이와 설정에 바로 반영돼요. <button class="b k s" data-a="kids" style="margin-left:10px">명단 넣기</button></div>'}
  <div class="seg tabs">${TABS.map(([t,l],i)=>`<button id="tab${i}" data-a="tab" data-i="${i}" aria-pressed="${i===tab}">${t} ${l.length}</button>`).join('')}</div>
  <div class="tiles${TABS[tab][1].length%2===0?' q':''}">${TABS[tab][1].map(k=>TILES.find(t=>t[0]===k)).map(([id,t,d,vb,art,w])=>`<button class="tile${w?' w':''}" id="t-${id}" data-a="play" data-g="${id}"><b>${t}</b><span>${d}</span><svg viewBox="${vb}" aria-hidden="true">${art}</svg></button>`).join('')}</div></main>`;
@@ -286,7 +316,8 @@ function play(g){const n=here().length;
  promise(g)}
 /* 결과를 보기 전에 다 같이 약속 */
 function promise(g){stop();V='promise';Gm=null;app.innerHTML=`<main class="vow"><div>${backBtn}</div><h1>누구와 앉아도<br>반갑게 인사하기!</h1><p>싫은 표정이나 말 대신 “잘 부탁해!”라고 말해요.</p><button class="b k lg" data-a="vow" data-g="${g}" id="vow">약속했어요!</button><svg viewBox="0 0 640 230" aria-hidden="true">${chair(110,40,2.1,MINT,'l')+chair(330,40,2.1,PINK,'r')}</svg></main>`;$('#vow').focus({preventScroll:true})}
-function begin(g){if(FREE.includes(g))return g==='tele'?tele(plan(here().length)):G2[g].go(plan(here().length));const a=arrange();if(!a)return home();
+let playing='';
+function begin(g){playing=TILES.find(t=>t[0]===g)[1];if(FREE.includes(g))return g==='tele'?tele(plan(here().length)):G2[g].go(plan(here().length));const a=arrange();if(!a)return home();
  if(G2[g])return G2[g].go(a);({king,race,rand:random,same:x=>same(x),half:x=>same(x,1),ladder})[g](a)}
 
 /* ---------- 랜덤 뽑기 ---------- */
@@ -488,22 +519,24 @@ const ACT2={seat2:b=>U().seat(+b.dataset.i),chip2:b=>U().chip(b.dataset.i),any2:
  ngo:()=>{const g=Gm;g.k==='push'?sit(g.order,'멈출까, 더 갈까','#ffcf9a'):sit(g.order,'가장 작은 수','#cfc4fa')},ospin:()=>U().spin(),oauto:()=>U().spin(true),ostop:()=>{stop();U().ui()}};
 
 /* ---------- 자리표 ---------- */
-function result(g){stop();V='result';Gm={k:'result',ds:g.ds,W:g.W,ids:g.ids,names:g.names||g.ids.map(nameOf),at:g.at||0,old:!!g.at,sel:null,flip:false};drawResult(true)}
-function drawResult(party){const g=Gm,when=g.at?new Date(g.at).toLocaleDateString('ko-KR',{month:'long',day:'numeric'}):'';
+function result(g){stop();V='result';Gm={k:'result',ds:g.ds,W:g.W,ids:g.ids,names:g.ids.map(nameOf),sel:null,flip:false};drawResult(true)}
+function drawResult(party){const g=Gm;
  const bits=[[40,60,WHITE,20],[120,34,YEL,40],[210,68,CORAL,-25],[300,40,WHITE,15],[380,76,YEL,35],[66,124,CORAL,10],[352,140,PINK,50],[160,106,PINK,-15],[270,112,YEL,30]].map(([x,y,c,r])=>`<g transform="rotate(${r} ${x} ${y})"><path d="M${x} ${y}h20v12h-20z" fill="${c}"/></g>`).join('');
  const bb='<div class="top"><div class="bb">칠판</div></div>';
- app.innerHTML=`<aside style="background:#a9c6ff;padding-bottom:0">${backBtn}<h1 style="font-size:clamp(42px,4.4vw,56px)">${g.old?esc(when)+'<br>자리':'새 자리가<br>정해졌어요!'}</h1>
+ app.innerHTML=`<aside style="background:#a9c6ff;padding-bottom:0">${backBtn}<h1 style="font-size:clamp(42px,4.4vw,56px)">새 자리가<br>정해졌어요!</h1>
  <p class="say" id="say" aria-live="polite"></p>
- <div class="foot" style="margin:0;position:relative;z-index:1">${g.old?'':`<button class="b k lg" data-a="keep" id="keep">이 자리로 확정</button>`}${g.old?'':`<button class="b" data-a="hi">첫인사 카드</button><button class="b" data-a="edit" aria-pressed="${!!g.edit}">${g.edit?'자리 바꾸기 끝내기':'선생님: 자리 바꾸기'}</button>`}<button class="b" data-a="png">인쇄용 그림 저장</button><button class="b" data-a="flip">${g.flip?'학생 쪽에서 보기':'교탁에서 보기'}</button></div>
- <svg class="pic" viewBox="0 0 440 420" preserveAspectRatio="xMidYMax meet" style="margin:auto -36px 0;width:calc(100% + 72px);height:min(38vh,360px)" aria-hidden="true">${g.old?'':`<g class="${party?'conf':''}">${bits}</g>`}${chair(16,216,2.4,YEL,'hop',1)+chair(236,216,2.4,PINK,'hop d1')}</svg></aside>
+ <div class="foot" style="margin:0;position:relative;z-index:1"><button class="b k lg" data-a="keep" id="keep">이 자리로 확정</button><button class="b" data-a="hi">첫인사 카드</button><button class="b" data-a="edit" aria-pressed="${!!g.edit}">${g.edit?'자리 바꾸기 끝내기':'선생님: 자리 바꾸기'}</button><button class="b" data-a="png">인쇄용 그림 저장</button><button class="b" data-a="flip">${g.flip?'학생 쪽에서 보기':'교탁에서 보기'}</button></div>
+ <svg class="pic" viewBox="0 0 440 420" preserveAspectRatio="xMidYMax meet" style="margin:auto -36px 0;width:calc(100% + 72px);height:min(38vh,360px)" aria-hidden="true"><g class="${party?'conf':''}">${bits}</g>${chair(16,216,2.4,YEL,'hop',1)+chair(236,216,2.4,PINK,'hop d1')}</svg></aside>
  <main>${g.flip?'':bb}${board(g.ds,g.W,i=>`<button class="seat" id="s${i}" data-a="swap" data-i="${i}"></button>`,g.flip)}${g.flip?bb:''}</main>`;
  g.ids.forEach((_,i)=>rset(i,party));rsay()}
 function rset(i,pop){const g=Gm,b=$('#s'+i);b.className='seat'+(g.sel===i?' sel':'');b.innerHTML=`<div class="in${pop?' drop':''}">${mini(i*3+Math.floor(i/6))}${nm(g.names[i])}</div>`;b.setAttribute('aria-label',`${i+1}번 자리 ${g.names[i]}`);b.setAttribute('aria-pressed',g.sel===i)}
-const rsay=()=>{const g=Gm;$('#say').textContent=g.old?'그날 확정한 자리예요.':!g.edit?'새 짝에게 반갑게 인사해요!':g.sel==null?'두 사람을 차례로 누르면 자리를 바꿀 수 있어요.':g.names[g.sel]+', 누구와 바꿀까요?'};
-function swap(i){const g=Gm;if(g.old||!g.edit)return;const s=g.sel;if(s==null)g.sel=i;else{g.sel=null;if(s!==i)for(const a of[g.ids,g.names])[a[s],a[i]]=[a[i],a[s]];rset(s,s!==i);
+const rsay=()=>{const g=Gm;$('#say').textContent=!g.edit?'새 짝에게 반갑게 인사해요!':g.sel==null?'두 사람을 차례로 누르면 자리를 바꿀 수 있어요.':g.names[g.sel]+', 누구와 바꿀까요?'};
+function swap(i){const g=Gm;if(!g.edit)return;const s=g.sel;if(s==null)g.sel=i;else{g.sel=null;if(s!==i)for(const a of[g.ids,g.names])[a[s],a[i]]=[a[i],a[s]];rset(s,s!==i);
   if(s!==i){const k=$('#keep');k.disabled=false;k.textContent='이 자리로 확정'}}rset(i,s!=null&&s!==i);rsay()}
-function keep(){const g=Gm,rec={at:Date.now(),ds:g.ds.map(d=>({...d})),W:g.W,ids:g.ids.slice(),names:g.names.slice()};
- if(g.saved){S.hist=S.hist.filter(h=>h.at!==g.saved)}g.saved=rec.at;S.hist.unshift(rec);S.hist=S.hist.slice(0,10);save();const b=$('#keep');b.disabled=true;b.textContent='확정했어요';toast('자리를 저장했어요. “지난 자리”에서 다시 볼 수 있어요.')}
+/* 확정: 같은 날 기록이 이미 있으면 바꿀지 물어본다 */
+function keep(){const g=Gm,t=S.hist.find(h=>h.at!==g.saved&&day0(h.at)===day0(Date.now()));if(t&&!g.saved)return show(`<div class="col"><h2 id="dt">오늘 확정한 자리가 있어요</h2><p>새 자리로 바꾸면 오늘 기록은 하나만 남아요.</p><div class="row"><button class="b k" data-a="keep2" data-i="${t.at}">새 자리로 바꾸기</button><button class="b" data-a="keep2" data-i="0">둘 다 남기기</button></div></div>`);keep2(0)}
+function keep2(old){const g=Gm;if(dlg.open)dlg.close();const at=g.saved||Date.now(),rec={at,ds:g.ds.map(({x,y,w,h,d,c})=>({x,y,w,h,d,c})),W:g.W,ids:g.ids.slice(),game:playing};
+ S.hist=[rec,...S.hist.filter(h=>h.at!==at&&h.at!==old)].sort((a,b)=>b.at-a.at).slice(0,300);g.saved=at;S.sec.mapOn=false;save();const b=$('#keep');b.disabled=true;b.textContent='확정했어요';toast('자리를 기록했어요.')}
 /* 다시 그려도 확정 표시는 그대로. 확정 뒤에 자리를 바꾸면 다시 확정할 수 있다 */
 const redraw=()=>{const g=Gm,k=$('#keep')?.disabled;drawResult(false);if(k){$('#keep').disabled=true;$('#keep').textContent='확정했어요'}};
 const HI=['요즘 가장 재미있는 놀이는 뭐야?','가장 좋아하는 급식 반찬은?','주말에 주로 뭐 하고 놀아?','키우고 싶은 동물이 있어?','가장 좋아하는 색깔은?','하루 동안 투명 인간이 되면 뭐 할래?','가장 자신 있는 과목은?','좋아하는 간식 하나만 고른다면?','가 보고 싶은 나라는 어디야?','요즘 자주 듣는 노래는?','초능력을 하나 고른다면?','가장 좋아하는 계절과 그 이유는?','최근에 가장 크게 웃은 일은?','아침에 일어나서 가장 먼저 하는 일은?','어떤 아이스크림 맛을 좋아해?','커서 해 보고 싶은 일은?','무인도에 하나만 가져간다면?','요즘 잘하고 싶은 것이 있어?'];let hq=[];
@@ -587,32 +620,68 @@ function layout(){const l=S.lay,n=here().length,ds=plan(n),used=ds&&Object.fromE
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of'seat:'+s){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677)}return (a>>>0).toString(36)+(b>>>0).toString(36)};
 let after;
 function gate(){if(V==='home'&&!dlg.open)askPin(secret)}
-function askPin(f=after){after=f;const nw=!S.sec.pin;
+function askPin(f=after,nw=!S.sec.pin){after=f;
  show(`<form id="pf"><h2 id="dt">선생님 확인</h2><p>${nw?'앞으로 쓸 비밀번호를 정해 주세요. 네 글자 이상이면 돼요.':'비밀번호를 넣어 주세요.'}</p><input type="password" id="pin" autocomplete="off" aria-label="비밀번호"><div class="row"><button class="b k" type="submit">${nw?'정하기':'열기'}</button><button class="b" type="button" data-a="close">닫기</button>${nw?'':'<button class="b s" type="button" data-a="forgot" style="background:none">비밀번호를 잊었어요</button>'}</div></form>`);
  $('#pin').focus();$('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pin').value;if(nw){if(v.length<4)return toast('네 글자 이상 넣어 주세요.');S.sec.pin=hash(v);save();after()}else if(hash(v)===S.sec.pin)after();else{$('#pin').value='';toast('비밀번호가 달라요.')}}}
 const PL={front:'맨 앞줄',front2:'앞 두 줄 안',back:'맨 뒷줄',solo:'짝 없이 혼자'},plName=p=>PL[p]||p.slice(1)+'번 자리';
-function check(){const c=S.sec,ids=here().map(k=>k.id),ds=plan(ids.length),nn=p=>p.map(nameOf).join(', ');
+function check(){const ds0=plan(here().length),c=ds0&&S.sec.mapOn?{...S.sec,...withFix(S.sec,mapped(ds0))}:S.sec,ids=here().map(k=>k.id),ds=plan(ids.length),nn=p=>p.map(nameOf).join(', ');
  if(!ds)return '자리가 모자라요. 자리 모양을 먼저 바꿔 주세요.';
  if(c.place.some(p=>p[1]==='solo'&&ids.includes(p[0]))&&!ds.some(d=>d.c===1))return '혼자 앉는 책상이 없어요. 자리 모양에서 책상 하나를 1명으로 바꿔 주세요.';
  const cl=c.pair.find(p=>c.apart.some(a=>p.includes(a[0])&&p.includes(a[1])));if(cl)return `${nn(cl)}은(는) 두 목록에 모두 있어요.`;
  const cnt={};c.pair.flat().forEach(i=>cnt[i]=(cnt[i]||0)+1);const m=Object.keys(cnt).find(i=>cnt[i]>1);if(m&&most(ds)===2)return `${nameOf(m)}에게 짝이 둘이에요. 하나를 빼 주세요.`;
  return solve(ids,ds,c)?'':'이 조건을 모두 지키는 자리를 찾지 못했어요. 조건을 하나 빼 보세요.'}
-function secret(){const c=S.sec,k=act(),n=here().length,pd=plan(n),one=pd?most(pd)===1:S.lay.shape==='one',grp=S.lay.shape==='group',op=k.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join(''),err=check(),f=document.activeElement?.id;
+let stab='map',cnt={k:'p',who:null};
+const STAB=[['map','미리 정하기'],['con','조건'],['rec','자리 기록'],['cnt','짝 횟수']];
+function secret(){stop();if(dlg.open)dlg.close();const y=V==='sec'?scrollY:0,f=document.activeElement?.id;V='sec';if(Gm?.k!=='seat')Gm=null;const c=S.sec,err=check();
+ app.innerHTML=`<aside style="background:#cfc4fa">${backBtn.replace('놀이 고르기','나가기')}<h1 style="font-size:42px">시크릿 모드</h1><nav class="stabs">${STAB.map(([k,t])=>`<button id="st-${k}" data-a="stab" data-k="${k}" aria-pressed="${stab===k}">${t}</button>`).join('')}</nav>
+ <div class="card" style="padding:12px 16px"><div class="step"><span id="sonl" style="font-weight:700">정한 대로 뽑기</span><button class="sw" role="switch" id="son" data-a="son" aria-labelledby="sonl" aria-checked="${c.on}"></button></div><p class="note">${err?'':c.on?c.mapOn?'다음 뽑기에 미리 정한 자리와 조건을 써요.':'조건만 지켜서 뽑아요.':'꺼져 있어서 조건 없이 뽑아요.'}</p><div class="step"><span id="fairl" style="font-weight:700">골고루 짝 맺기</span><button class="sw" role="switch" id="fair" data-a="fair" aria-labelledby="fairl" aria-checked="${c.fair}"></button></div><p class="note">안 앉아 본 친구부터 만나고 앞뒤 줄도 돌아가요.</p></div>
+ ${err&&c.on?`<div class="stat bad">${esc(err)}</div>`:''}<div class="foot"><button class="b" data-a="newpin">비밀번호 바꾸기</button></div></aside><main id="sm">${({map:smap,con:scon,rec:srec,cnt:scnt})[stab]()}</main>`;
+ scrollTo(0,y);if(f)document.getElementById(f)?.focus({preventScroll:true})}
+/* 자리에 학생을 놓는 편집판. 미리 정하기와 기록 고치기가 함께 쓴다 */
+const seatEd=()=>{const g=Gm,used=new Set(g.seat),l=g.pool.filter(x=>!used.has(x));return `<div class="pal">${l.length?l.map(x=>`<button class="chip${g.cur===x?' cur':''}" id="p-${esc(x)}" data-a="epick" data-i="${esc(x)}">${esc(nameOf(x))}</button>`).join(''):'<span class="note">모두 자리에 놓았어요.</span>'}</div>
+ <p class="note" aria-live="polite">${g.from!=null?`${esc(nameOf(g.seat[g.from]))}: 옮길 자리를 누르거나 <button class="b s" data-a="eout">자리에서 빼기</button>`:g.cur?`${esc(nameOf(g.cur))}: 앉을 자리를 눌러요.`:'이름을 누르고 자리를 누르면 앉아요. 앉은 친구를 누르면 옮길 수 있어요.'}</p>${bar(board(g.ds,g.W,i=>{const x=g.seat[i];return `<button class="seat ${g.from===i?'sel':x?'open':'empty'}" id="s${i}" data-a="eseat" data-i="${i}" aria-label="${i+1}번 자리 ${x?esc(nameOf(x)):'비어 있음'}">${x?filled(i,x):`<span class="no">${i+1}</span>`}</button>`}))}`};
+function eseat(i){const g=Gm,a=g.seat;if(g.cur){a[i]=g.cur;g.cur=null}else if(g.from!=null){if(g.from!==i)[a[g.from],a[i]]=[a[i],a[g.from]];g.from=null}else if(a[i])g.from=i;else return toast('먼저 이름을 눌러 주세요.');esave()}
+const esave=()=>{const g=Gm;if(!g.rec){const m=S.sec.map,sl=slots(g.ds),on=new Set(g.pool);for(const k in m)if(sl.includes(k)?on.has(m[k])||g.seat[sl.indexOf(k)]:g.seat.includes(m[k]))delete m[k];g.seat.forEach((x,i)=>{if(x)m[sl[i]]=x});S.sec.sig=sig();if(!g.seat.some(Boolean))S.sec.mapOn=false;save()}else g.touched=true;secret()};
+function smap(){const ds=plan(here().length),c=S.sec;if(!ds)return '<div class="card">먼저 명단을 넣고 자리 모양을 맞춰 주세요.</div>';let lost='';
+ if(c.sig!==sig()){if(Object.keys(c.map).length)lost='<div class="stat bad">자리 모양이 바뀌어서 미리 정한 자리를 비웠어요.</div>';c.map={};c.sig=sig();c.mapOn=false}
+ Gm={k:'seat',ds,W:ds.W,seat:mapped(ds),pool:here().map(k=>k.id),cur:Gm?.rec?null:Gm?.cur,from:Gm?.rec?null:Gm?.from??null};if(!Gm.seat[Gm.from])Gm.from=null;const n=Gm.seat.filter(Boolean).length,all=n===Gm.seat.length;
+ return `<div class="row"><h2 style="flex:1 1 240px">미리 정하기</h2><button class="b" data-a="mfill"${all?' disabled':''}>${n?'나머지 추천으로 채우기':'추천 배치 만들기'}</button><button class="b" data-a="mclear"${n?'':' disabled'}>모두 비우기</button></div>${lost}
+ <label class="card step"><span><b>이 배치를 다음 뽑기에 쓰기</b><br><small class="note">${n?`${n}명은 정한 자리에, ${all?'모두 정한 대로 앉아요.':`나머지 ${Gm.seat.length-n}명은 뽑아서 앉아요.`} 확정하면 저절로 꺼져요.`:'먼저 한 명 이상 자리에 놓아 주세요.'}</small></span><button class="sw" role="switch" id="mapOn" data-a="mapon" aria-label="이 배치를 다음 뽑기에 쓰기" aria-checked="${c.mapOn}"${n?'':' disabled'}></button></label>
+ ${seatEd()}<div class="card"><h3>저장한 배치</h3><div class="add" style="grid-template-columns:minmax(0,1fr) auto"><input type="text" id="pname" maxlength="20" placeholder="배치 이름" aria-label="배치 이름"><button class="b k s" data-a="psave"${n?'':' disabled'}>지금 배치 저장</button></div>${c.plans.map(p=>`<div class="step"><span>${esc(p.name)} <small class="note">${Object.keys(p.map).length}명</small></span><div><button class="b k s" data-a="pload" data-i="${p.id}">불러오기</button><button class="b s" style="background:var(--bg)" data-a="pdel" data-i="${p.id}">지우기</button></div></div>`).join('')||'<p class="note">아직 없어요.</p>'}</div>
+ <p class="note">쓰이는 놀이: 랜덤, 같은 물건, 반쪽, 사다리, 폭탄, 룰렛, 경주, 왕의 배치. 뽑는 화면에는 아무 표시도 나오지 않아요.</p>`}
+function scon(){const c=S.sec,k=act().sort(byNo),n=here().length,pd=plan(n),one=pd?most(pd)===1:S.lay.shape==='one',grp=S.lay.shape==='group',op=k.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
  const list=(key,t)=>c[key].length?`<div class="chips">${c[key].map((p,i)=>`<button class="chip" style="background:var(--bg)" data-a="sdel" data-k="${key}" data-i="${i}" aria-label="${esc(t(p))} 지우기">${esc(t(p))}<span aria-hidden="true">×</span></button>`).join('')}</div>`:'<p class="note">아직 없어요.</p>';
  const sel=(id,l,o)=>`<select id="${id}" aria-label="${l}"><option value="">${l}</option>${o}</select>`;
- const sec=(key,t,b,t2)=>`<div class="card"><h3>${t}</h3><div class="add">${sel(key+'A','학생',op)}${b}<button class="b k s" id="${key}+" data-a="sadd" data-k="${key}">넣기</button></div>${list(key,t2)}</div>`;
- show(`<div class="col"><div class="step"><h2 id="dt">시크릿 모드</h2><button class="sw" role="switch" id="son" data-a="son" aria-label="시크릿 모드 켜기" aria-checked="${c.on}"></button></div>
- <div class="stat${err?' bad':''}">${err?esc(err):c.on?'켜져 있어요. 조건을 모두 지킬 수 있어요.':'꺼져 있어요. 지금은 조건 없이 뽑아요.'}</div>
- ${sec('pair',one?'가까이 앉을 친구':grp?'꼭 같은 모둠이 될 친구':'꼭 짝이 될 친구',sel('pairB','학생',op),p=>nameOf(p[0])+' · '+nameOf(p[1]))}${sec('apart',one?'가까이 앉으면 안 되는 친구':grp?'같은 모둠이 되면 안 되는 친구':'짝이 되면 안 되는 친구',sel('apartB','학생',op),p=>nameOf(p[0])+' · '+nameOf(p[1]))}
+ const sec=(key,t,b,t2)=>`<div class="card"><h3>${t}</h3><div class="add">${sel(key+'A','학생',op)}${b}<button class="b k s" id="${key}+" data-a="sadd" data-k="${key}">넣기</button></div>${list(key,t2)}</div>`,two=p=>nameOf(p[0])+' · '+nameOf(p[1]);
+ return `<h2>조건</h2>${sec('pair',one?'가까이 앉을 친구':grp?'꼭 같은 모둠이 될 친구':'꼭 짝이 될 친구',sel('pairB','학생',op),two)}${sec('apart',one?'가까이 앉으면 안 되는 친구':grp?'같은 모둠이 되면 안 되는 친구':'짝이 되면 안 되는 친구',sel('apartB','학생',op),two)}
  ${sec('place','자리를 정해 줄 친구',sel('placeB','자리',Object.entries(PL).filter(([v])=>v!=='solo'||!one).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')+[...Array(n)].map((_,i)=>`<option value="#${i+1}">${i+1}번 자리</option>`).join('')),p=>nameOf(p[0])+' · '+plName(p[1]))}
- <p class="note">${one?'지금은 한 명씩 앉는 모양이라 짝 대신 앞, 뒤, 옆자리를 기준으로 해요. ':''}2~3쌍 정도만 정해야 자연스러워요. 뽑는 화면에는 아무 표시도 나오지 않아요.</p><p class="note">적용되는 놀이: 랜덤, 같은 물건, 반쪽, 사다리, 폭탄, 룰렛, 경주, 왕의 배치. 점수나 숫자로 순서를 정하는 가장 작은 수, 멈출까 더 갈까에는 적용되지 않아요. 텔레파시는 ‘안 되는 친구’만 피해요. 켜 두면 적용되지 않는 놀이는 “오늘의 방법 뽑기”에서 빠져요.</p><div class="row"><button class="b k lg" data-a="close" style="flex:1">다 됐어요</button><button class="b" data-a="newpin">비밀번호 바꾸기</button></div></div>`);
- if(f&&document.getElementById(f))document.getElementById(f).focus()}
+ <p class="note">${one?'지금은 한 명씩 앉는 모양이라 짝 대신 앞, 뒤, 옆자리를 기준으로 해요. ':''}2~3쌍 정도만 정해야 자연스러워요. 가장 작은 수와 멈출까 더 갈까는 순위로 앉아서 조건이 적용되지 않고, 텔레파시는 ‘안 되는 친구’만 피해요.</p>`}
+function srec(){const g=Gm;if(g?.rec){return `<div class="row"><h2 style="flex:1 1 200px">${g.isNew?'지난 자리 넣기':'자리 기록'}</h2><button class="b k" data-a="rsave">저장</button>${g.isNew?'':'<button class="b" data-a="rpng">인쇄용 그림</button><button class="b" data-a="rdel">지우기</button>'}<button class="b" data-a="rback">목록으로</button></div><div class="card row"><label style="display:flex;gap:10px;align-items:center;font-weight:700">날짜 <input type="date" id="rdate" value="${g.date}" max="${day0(Date.now())}" style="width:auto"></label><span class="note">${esc(g.game)}</span></div>${seatEd()}`}
+ const h=S.hist;return `<div class="row"><h2 style="flex:1 1 200px">자리 기록 ${h.length}개</h2><button class="b" data-a="rnew">자리 보며 넣기</button><button class="b" data-a="rimp">짝 목록 붙여 넣기</button>${h.length?'<button class="b" data-a="rcsv">엑셀용 파일 받기</button>':''}</div>
+ ${h.length?h.map(x=>`<button class="card rec" data-a="ropen" data-i="${x.at}"><b>${kd(x.at)}</b><span>${esc(x.game||'')}</span><span class="note">${kindOf(x.ds)==='g'?'모둠':most(x.ds)===1?'한 명씩':'짝'} · ${x.ids.filter(Boolean).length}명</span></button>`).join(''):'<div class="card">아직 기록이 없어요. 자리표에서 “이 자리로 확정”을 누르면 여기에 쌓여요. 이미 앉았던 자리는 위에서 직접 넣을 수 있어요.</div>'}`}
+function scnt(){const t=tally(),l=act().sort(byNo),k=cnt.k,T=t[k],w=l.find(x=>x.id===cnt.who),nm2=k==='p'?'짝':'같은 모둠';
+ const head=`<div class="row"><h2 style="flex:1 1 200px">${w?esc(w.name):'짝 횟수'}</h2><div class="seg white">${[['p','짝'],['g','모둠']].map(([v,x])=>`<button data-a="ckind" data-k="${v}" aria-pressed="${k===v}">${x}</button>`).join('')}</div>${w?'<button class="b" data-a="cwho" data-i="">전체 표 보기</button>':''}</div>`;
+ if(!S.hist.length)return head+'<div class="card">확정한 자리가 쌓이면 누가 누구와 몇 번 앉았는지 보여요.</div>';
+ if(w){const o=l.filter(x=>x!==w).map(x=>[x,T[key2(w.id,x.id)]]),met=o.filter(e=>e[1]).sort((a,b)=>b[1].n-a[1].n||b[1].at-a[1].at),no=o.filter(e=>!e[1]);
+  return head+`<div class="stat">맨 앞줄 ${t.front[w.id]||0}번, 맨 뒷줄 ${t.back[w.id]||0}번 앉았어요.</div><div class="two"><div class="card"><h3>${nm2}이 된 친구 ${met.length}명</h3>${met.map(([x,v])=>`<div class="step"><span>${esc(x.name)}</span><span><b>${v.n}번</b> <small class="note">마지막 ${kd(v.at)}</small></span></div>`).join('')||'<p class="note">아직 없어요.</p>'}</div><div class="card"><h3>아직 안 만난 친구 ${no.length}명</h3><div class="chips">${no.map(([x])=>`<span class="chip" style="background:var(--bg)">${esc(x.name)}</span>`).join('')||'<p class="note">모두 만났어요!</p>'}</div></div></div>`}
+ return head+`<p class="note">이름을 누르면 그 학생만 자세히 보여요. 빈칸은 아직 ${nm2}이 된 적 없는 사이예요.</p><div class="card scroll" style="padding:12px"><table class="cnt"><thead><tr><td></td>${l.map(x=>`<th scope="col"><span>${esc(x.name)}</span></th>`).join('')}<th scope="col" class="fb"><span>앞줄</span></th><th scope="col"><span>뒷줄</span></th></tr></thead><tbody>${l.map(a=>`<tr><th scope="row"><button data-a="cwho" data-i="${esc(a.id)}">${esc(a.name)}</button></th>${l.map(b=>{if(a===b)return '<td class="me"></td>';const v=T[key2(a.id,b.id)]?.n||0;return `<td class="n${Math.min(3,v)}">${v||''}</td>`}).join('')}<td class="fb">${t.front[a.id]||0}</td><td>${t.back[a.id]||0}</td></tr>`).join('')}</tbody></table></div>`}
+const ropen=(h,x={})=>{Gm={k:'seat',rec:h.at||-1,ds:h.ds,W:h.W,seat:h.ids.slice(),pool:[...new Set([...act().map(k=>k.id),...h.ids.filter(Boolean)])],cur:null,from:null,date:day0(h.at||Date.now()),game:h.game||'',loose:h.loose,...x};secret()};
+const dayAt=(v,keep)=>{if(keep&&day0(keep)===v)return keep;let t=new Date(v+'T12:00:00').getTime();while(S.hist.some(h=>h.at===t))t++;return t};
+function rsave(){const g=Gm,v=$('#rdate').value;if(!v||v>day0(Date.now()))return toast('날짜를 확인해 주세요.');if(g.seat.filter(Boolean).length<2)return toast('두 명 이상 자리에 놓아 주세요.');const at=dayAt(v,g.rec>0?g.rec:0);
+ S.hist=[{at,ds:g.ds.map(({x,y,w,h,d,c})=>({x,y,w,h,d,c})),W:g.W,ids:g.seat.slice(),game:g.game,...(g.loose?{loose:1}:{})},...S.hist.filter(h=>h.at!==g.rec)].sort((a,b)=>b.at-a.at).slice(0,300);save();Gm=null;secret();toast('기록을 저장했어요.')}
+/* 짝 목록 붙여 넣기: 한 줄에 함께 앉은 친구들 */
+const rimp=()=>{show(`<div class="col"><h2 id="dt">짝 목록 붙여 넣기</h2><label style="font-weight:700">앉은 날짜 <input type="date" id="idate" value="${day0(Date.now())}" max="${day0(Date.now())}" style="width:auto"></label><label for="itxt" class="note">함께 앉은 친구를 한 줄에 써 주세요. 이름 사이는 띄어 써요. 네 명 이상이면 모둠으로 기록해요.</label><textarea id="itxt" style="min-height:220px" placeholder="김민준 이서연&#10;박도윤 최하은"></textarea><div class="row"><button class="b k" data-a="rimp2">기록에 넣기</button><button class="b" data-a="close">그만두기</button></div></div>`);$('#itxt').focus()};
+function rimp2(){const v=$('#idate').value;if(!v||v>day0(Date.now()))return toast('날짜를 확인해 주세요.');const by=Object.fromEntries(act().map(k=>[k.name,k.id])),bad=[],seen=new Set(),dup=[],L=$('#itxt').value.split('\n').map(l=>l.split(/[\s,·/]+/).filter(x=>x&&!/^\d+[.)번]?$/.test(x)).map(x=>{const i=by[x];if(!i)bad.push(x);else if(seen.has(i))dup.push(x);seen.add(i);return i})).filter(l=>l.length);
+ if(bad.length)return toast(`명단에 없는 이름이에요: ${bad.slice(0,4).join(', ')}`);if(dup.length)return toast(`두 번 나온 이름이에요: ${dup.slice(0,4).join(', ')}`);if(!L.some(l=>l.length>1))return toast('한 줄에 두 명 이상 써 주세요.');const m=Math.max(...L.map(l=>l.length));if(m>6)return toast('한 줄에 여섯 명까지 넣을 수 있어요.');
+ const g=m>3,w=g?Math.ceil(m/2):m,ds=L.map((l,i)=>({x:i%3*w,y:Math.floor(i/3)*(g?2:1),w,h:g?2:1,d:i,c:l.length}));S.hist=[{at:dayAt(v),ds,W:3*w,ids:L.flat(),game:'직접 넣음',loose:1},...S.hist].sort((a,b)=>b.at-a.at).slice(0,300);save();secret();toast('기록에 넣었어요.')}
+function rcsv(){const q=v=>`"${String(v).replace(/^[=+\-@]/,"'$&").replace(/"/g,'""')}"`,o=[['날짜','놀이','종류','책상','자리','번호','이름']];S.hist.forEach(h=>{let s=0;h.ds.forEach((d,k)=>{for(let i=0;i<d.c;i++){const x=h.ids[s++];if(x)o.push([day0(h.at),h.game||'',kindOf(h.ds)==='g'?'모둠':'짝',k+1,s,S.kids.find(z=>z.id===x)?.no??'',nameOf(x)])}})});
+ const l=document.createElement('a');l.href=URL.createObjectURL(new Blob(['\ufeff'+o.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv'}));l.download=S.cls+' 자리 기록.csv';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),9000);toast('자리 기록을 내려받았어요. 엑셀에서 열 수 있어요.')}
 function sadd(k){const a=$('#'+k+'A').value,b=$('#'+k+'B').value,c=S.sec;if(!a||!b)return toast('두 칸을 모두 골라 주세요.');if(a===b)return toast('서로 다른 친구를 골라 주세요.');
  if(k==='place')c.place=c.place.filter(p=>p[0]!==a);else if(c[k].some(p=>p.includes(a)&&p.includes(b)))return toast('이미 넣었어요.');
  c[k].push([a,b]);c.on=true;save();secret()}
 
 /* ---------- 누르기 ---------- */
-const ACT={...ACT2,tab:b=>{tab=+b.dataset.i;home();$('#tab'+tab).focus()},home,today,play:b=>play(b.dataset.g),kids,lay:layout,old:()=>result(S.hist[0]),
+const ACT={...ACT2,tab:b=>{tab=+b.dataset.i;home();$('#tab'+tab).focus()},home,today,play:b=>play(b.dataset.g),kids,lay:layout,
  rone:one,rauto:auto,pause:()=>{const g=Gm;stop();setTimeout(()=>{if(Gm===g&&V==='rand')randUI()},460)},rall:()=>{stop();const g=Gm;document.querySelectorAll('body>.seat').forEach(e=>e.remove());g.done=g.ids.length;drawRandom()},
  crown,kseat:b=>kseatTap(+b.dataset.i),ktake:b=>{Gm.pick=+b.dataset.i;kingUI();$('#k'+Gm.pick)?.focus()},
  kfill:()=>{const g=Gm,l=shuf(left());g.seat.forEach((t,i)=>{if(t==null){g.seat[i]=l.pop();kset(i)}});kingUI()},kopen,
@@ -622,7 +691,7 @@ const ACT={...ACT2,tab:b=>{tab=+b.dataset.i;home();$('#tab'+tab).focus()},home,t
  lgo:b=>lgo(+b.dataset.i),lall:()=>{$('#foot').querySelector('button').disabled=true;Gm.sets[Gm.b].top.forEach((_,i)=>setTimeout(()=>V==='ladder'&&$('#lt'+i)&&lgo(i),still()?0:i*260))},lnext:()=>{stop();going.clear();Gm.b++;Gm.done=[];drawLadder()},
  tmove:b=>{const a=Gm.ans[b.dataset.i],id=b.id;a[Gm.q]=!a[Gm.q];drawTele();document.getElementById(id)?.focus({preventScroll:true})},ttot:b=>{Gm.tot=+b.dataset.i;drawTele()},tlike:b=>{Gm.like=!!b.dataset.i;drawTele()},tq:()=>{const g=Gm;g.qs.push(g.qs.splice(g.q,1)[0]);g.who.forEach(i=>g.ans[i][g.q]=false);drawTele()},tnext:()=>{const g=Gm;g.who.forEach(i=>g.ans[i][g.q]=!!g.ans[i][g.q]);if(++g.q>=g.tot)tmatch();drawTele()},topen,topenall:()=>{const g=Gm;g.open=g.ds.map((_,k)=>k);g.ids.forEach((_,i)=>tset(i));teleUI()},
  rgo,rsit:()=>sit(Gm.ids,'캐릭터 경주','#ffcf9a',Gm.ds),vow:b=>begin(b.dataset.g),
- result:()=>result(Gm),swap:b=>swap(+b.dataset.i),keep,png,flip:()=>{Gm.flip=!Gm.flip;redraw()},hi,edit:()=>{if(Gm.edit){Gm.edit=false;Gm.sel=null;return redraw()}const g=Gm;askPin(()=>{dlg.close();if(Gm===g){g.edit=true;redraw()}})},
+ result:()=>result(Gm),swap:b=>swap(+b.dataset.i),keep,keep2:b=>keep2(+b.dataset.i),png,flip:()=>{Gm.flip=!Gm.flip;redraw()},hi,edit:()=>{if(Gm.edit){Gm.edit=false;Gm.sel=null;return redraw()}const g=Gm;askPin(()=>{dlg.close();if(Gm===g){g.edit=true;redraw()}})},
  close:()=>dlg.close(),out:b=>{const k=S.kids.find(x=>x.id===b.dataset.i);k.out=k.out===dayKey()?'':dayKey();save();b.setAttribute('aria-pressed',!!k.out)},
  paste,pread:()=>preview(Roster.text($('#ptxt').value)),iapply:apply,kadd:()=>{const k={id:uid(),no:nextNo(),name:uniq('새 친구'),out:'',gone:false};S.kids.push(k);rosterDone();kids();const e=$('#nm-'+k.id);e.focus();e.select()},
  kgone:b=>{S.kids.find(k=>k.id===b.dataset.i).gone=true;save();kids()},kback:b=>{if(act().length>=MAX)return toast(`한 반에 ${MAX}명까지예요.`);const k=S.kids.find(x=>x.id===b.dataset.i);k.name=uniq(k.name,k);k.gone=false;rosterDone();kids()},
@@ -636,15 +705,24 @@ const ACT={...ACT2,tab:b=>{tab=+b.dataset.i;home();$('#tab'+tab).focus()},home,t
  shape:b=>{S.lay.shape=b.dataset.k;fit();save();layout()},fit:()=>{fit();save();layout()},
  seg:b=>{const k=b.dataset.k,v=b.dataset.v;if(k==='odd')S.lay.odd=v;else{S.lay[k]=+v;fit()}save();layout()},avoid:()=>{S.lay.avoid=!S.lay.avoid;save();layout()},
  desk:b=>{const d=geo().ds[+b.dataset.i],c=S.lay.caps;if(d.cap===0)delete c[d.d];else c[d.d]=d.cap-1;save();layout()},
- son:()=>{S.sec.on=!S.sec.on;save();secret()},sadd:b=>sadd(b.dataset.k),sdel:b=>{S.sec[b.dataset.k].splice(+b.dataset.i,1);save();secret()},
- newpin:()=>{S.sec.pin='';save();askPin(secret)},
- forgot:()=>show(`<div class="col"><h2 id="dt">비밀번호를 지울까요?</h2><p>비밀번호와 함께 정해 둔 조건도 모두 지워져요.</p><div class="row"><button class="b k" data-a="wipe">지우고 새로 정하기</button><button class="b" data-a="close">그만두기</button></div></div>`),
- wipe:()=>{S.sec={on:false,pin:'',pair:[],apart:[],place:[]};save();askPin()}};
+ son:()=>{S.sec.on=!S.sec.on;save();secret()},fair:()=>{S.sec.fair=!S.sec.fair;save();secret()},stab:b=>{stab=b.dataset.k;Gm=null;cnt.who=null;secret();scrollTo(0,0)},
+ epick:b=>{const g=Gm;g.from=null;g.cur=g.cur===b.dataset.i?null:b.dataset.i;secret()},eseat:b=>eseat(+b.dataset.i),eout:()=>{const g=Gm;g.seat[g.from]=null;g.from=null;esave()},
+ mapon:()=>{const c=S.sec;c.mapOn=!c.mapOn;if(c.mapOn)c.on=true;save();secret()},mclear:()=>{Gm.seat.fill(null);Gm.cur=Gm.from=null;S.sec.map={};esave()},
+ mfill:()=>{const g=Gm,a=arrange(()=>withFix(S.sec,g.seat));if(!a)return toast('조건을 모두 지키는 자리를 찾지 못했어요. 조건을 하나 빼 보세요.');g.seat=a.res;g.cur=g.from=null;esave()},
+ psave:()=>{const v=$('#pname').value.trim()||day0(Date.now())+' 배치',c=S.sec;if(c.plans.length>=20)return toast('배치는 20개까지 저장할 수 있어요.');c.plans.unshift({id:uid(),name:v,lay:structuredClone(S.lay),map:{...c.map}});save();secret();toast('배치를 저장했어요.')},
+ pload:b=>{const c=S.sec,p=c.plans.find(x=>x.id===b.dataset.i);S.lay=structuredClone(p.lay);c.map={...p.map};c.sig=sig();Gm=null;save();secret();scrollTo(0,0);toast(`${p.name}: 불러왔어요.`)},pdel:b=>{S.sec.plans=S.sec.plans.filter(x=>x.id!==b.dataset.i);save();secret()},
+ ropen:b=>ropen(S.hist.find(h=>h.at===+b.dataset.i)),rnew:()=>{const ds=plan(here().length);if(!ds)return toast('자리 모양을 먼저 맞춰 주세요.');ropen({ds,W:ds.W,ids:Array(here().length).fill(null),game:'직접 넣음'},{isNew:1})},rback:()=>{Gm=null;secret()},rsave,rimp,rimp2,rcsv,
+ rdel:()=>show('<div class="col"><h2 id="dt">이 기록을 지울까요?</h2><p>짝 횟수에서도 빠지고 되돌릴 수 없어요.</p><div class="row"><button class="b k" data-a="rdel2">지우기</button><button class="b" data-a="close">그만두기</button></div></div>'),rdel2:()=>{S.hist=S.hist.filter(h=>h.at!==Gm.rec);Gm=null;save();secret();toast('기록을 지웠어요.')},
+ rpng:()=>{const g=Gm;g.names=g.seat.map(x=>x?nameOf(x):'');g.at=g.rec;png()},ckind:b=>{cnt.k=b.dataset.k;secret()},cwho:b=>{cnt.who=b.dataset.i||null;secret();scrollTo(0,0)},sadd:b=>sadd(b.dataset.k),sdel:b=>{S.sec[b.dataset.k].splice(+b.dataset.i,1);save();secret()},
+ newpin:()=>{askPin(secret,true)},
+ forgot:()=>show(`<div class="col"><h2 id="dt">비밀번호를 지울까요?</h2><p>비밀번호와 함께 조건과 미리 정한 자리도 지워져요. 자리 기록은 남아요.</p><div class="row"><button class="b k" data-a="wipe">지우고 새로 정하기</button><button class="b" data-a="close">그만두기</button></div></div>`),
+ wipe:()=>{S.sec=fresh().sec;save();askPin()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a]?.(b)});
 document.addEventListener('input',e=>{if(e.target.id==='clsn'){S.cls=e.target.value.trim()||'우리 반';save()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
  if(d.nm){const k=S.kids.find(x=>x.id===d.nm),v=t.value.trim();if(v)k.name=uniq(v,k);t.value=k.name;save()}
  if(d.no){const k=S.kids.find(x=>x.id===d.no),v=t.value.trim();if(/^\d{1,3}$/.test(v)){if(act().some(x=>x!==k&&x.no===+v))toast(`${+v}번이 이미 있어요. 번호가 겹치지 않게 고쳐 주세요.`);k.no=+v}t.value=k.no??'';save()}
+ if(t.id==='rdate'&&Gm?.rec)Gm.date=t.value;
  if(t.id==='rfile'&&t.files[0])try{preview(await Roster.file(t.files[0]))}catch(x){toast(x.message==='xls'?'옛 엑셀 파일이에요. 엑셀에서 .xlsx로 다시 저장해 주세요.':'파일을 읽지 못했어요. .xlsx나 .csv 파일인지 확인해 주세요.')}});
 dlg.addEventListener('close',()=>{document.body.append($('#toast'));dlg.innerHTML='';if(V==='home')home()});
 
