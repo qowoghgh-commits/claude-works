@@ -4,11 +4,13 @@ const v = document.querySelector('#v'), me = document.querySelector('#me'), ch =
 let auth, db, uid, code = '', no = null, room = null, seats = {}, mine = null, off = [], joined = false, was = false, picking = null;
 const mem = { get() { try { return JSON.parse(sessionStorage.getItem('seat-join') || localStorage.getItem('seat-join') || '{}'); } catch { return {}; } }, set(o) { try { localStorage.setItem('seat-join', JSON.stringify(o)); } catch {} } };
 const paint = h => { v._r = null; v._t = null; v.innerHTML = h; };
-const top = () => { me.textContent = no ? `${no}번` : '자리 뽑기'; ch.hidden = !joined; };
+const side = document.querySelector('#side'); let sk = null;
+// 내 양말: 전자칠판에서도 같은 양말을 찾으면 된다
+const top = () => { me.innerHTML = no ? `${joined && sk != null ? `<span id="ms">${Sock.svg(sk)}</span>` : ''}${no}번` : '올댓자리뽑기'; ch.hidden = !joined; side.classList.toggle('on', joined && sk != null && mine?.t !== 'draw'); if (joined && sk != null && side._k !== sk) { side._k = sk; side.style.background = Sock.kid(sk).slice(0, 2).includes('#ff5a3c') ? '#6fd3ff' : '#ff5a3c'; side.innerHTML = `${Sock.svg(sk)}<b>${no}번</b><span>내 양말</span>`; } };
 const drop = () => { off.forEach(f => f()); off = []; };
 function askCode(msg) {
   drop(); room = null; no = null; joined = false; top();
-  paint(`${chair('#ffd54a', '#f0b91f')}<h1>앞 화면의 번호를 넣어요</h1>${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ''}<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="여섯 자리 번호"><button class="go">들어가기</button>`);
+  paint(`${chair()}<h1>앞 화면의 번호를 넣어요</h1>${msg ? `<p class="err" role="alert">${esc(msg)}</p>` : ''}<input id="code" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="여섯 자리 번호"><button class="go">들어가기</button>`);
   const i = v.querySelector('#code'), go = () => /^\d{6}$/.test(i.value) ? enter(i.value) : i.focus(); i.oninput = () => { i.value = i.value.replace(/\D/g, ''); if (i.value.length === 6) go(); }; v.querySelector('.go').onclick = go;
 }
 const ref = () => db.collection('rooms').doc(code);
@@ -32,9 +34,9 @@ function check() {
   draw();
 }
 function draw() {
-  if (!room || !seats) return; top();
+  if (!room || !seats) return; const pub = JSON.parse(room.pub || '{}'); sk = pub.socks?.[no] ?? mine?.k ?? null; if (sk != null) LiveUI.setSock(sk); top();
   if (!joined) return numbers();
-  picking = null; const pub = JSON.parse(room.pub || '{}'), st = mine && mine.r >= (pub.r || 0) ? mine : { t: 'wait', ...pub };
+  picking = null; const st = mine && mine.r >= (pub.r || 0) ? mine : { t: 'wait', ...pub };
   LiveUI.render(v, st, send);
 }
 let n = Date.now();

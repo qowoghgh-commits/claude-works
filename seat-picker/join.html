@@ -4,25 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>자리 뽑기 들어가기</title>
+<title>올댓자리뽑기 들어가기</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <style>
-html,body{height:100%;margin:0;background:#f5f2ec;overscroll-behavior:none}
+html,body{height:100%;margin:0;background:#ffcf1f;overscroll-behavior:none}
 body{display:flex;flex-direction:column;min-height:100dvh}
-#top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font:700 20px Jua,sans-serif;color:#2b2540;min-height:56px;gap:12px}
+#top{display:flex;justify-content:space-between;align-items:center;padding:10px 20px;font:700 20px Jua,sans-serif;color:#17151f;min-height:56px;gap:12px}
 #top button{font:inherit;font-size:18px;border:0;background:#fff;border-radius:99px;min-height:44px;padding:0 18px;color:inherit}
 #v{flex:1;padding:10px clamp(16px,4vmin,48px) clamp(20px,4vmin,48px);position:relative;min-height:0;box-sizing:border-box}
 #code{letter-spacing:.3em;text-align:center;max-width:460px}
+#side{display:none}
+#ms svg{height:46px;display:block}#me{display:flex;align-items:center;gap:10px;font-size:26px}
+@media (min-width:900px) and (orientation:landscape){body:has(#side.on){display:grid;grid-template-columns:minmax(0,1fr) clamp(200px,24vw,300px);grid-template-rows:auto minmax(0,1fr)}#side.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;grid-column:2;grid-row:1/-1;background:#ff5a3c;clip-path:polygon(18% 0,100% 0,100% 100%,0 100%);padding:20px 20px 20px 40px;font:700 28px Jua,sans-serif;color:#17151f}#side svg{width:100%;max-height:52vh}#side b{font-size:64px;line-height:1}#side.on~*{grid-column:1}body:has(#side.on) #ms{display:none}}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
+<aside id="side" aria-hidden="true"></aside>
 <div id="top"><span id="me"></span><button id="ch" hidden>번호 바꾸기</button></div>
 <div id="v" class="lv"></div>
 <script src="config.js"></script>
 <script src="fb-app.js"></script>
 <script src="fb-auth.js"></script>
 <script src="fb-firestore.js"></script>
+<script src="sock.js"></script>
 <script src="live.js"></script>
 <script src="join.js"></script>
 </body>
