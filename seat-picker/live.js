@@ -16,6 +16,7 @@ const css = `
 .lv .full{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3vmin;padding:4vmin}
 .lv .walk{display:flex;flex-wrap:wrap;gap:4vmin;align-items:center;justify-content:center;width:100%}.lv .maze{width:min(66vmin,100%);background:#fff;border-radius:24px;display:block}.lv .keys{display:grid;gap:16px}.lv .keys button{width:clamp(110px,22vmin,190px);height:clamp(110px,22vmin,190px);font-size:clamp(50px,10vmin,96px);background:#fff}
 .lv .tap{width:clamp(200px,40vmin,340px);height:clamp(200px,40vmin,340px);border-radius:50%;font-size:clamp(80px,18vmin,150px);background:#fff}.lv .tap:active{transform:scale(.93)}.lv .bar{width:min(700px,100%);height:34px;border-radius:99px;background:#fff;border:4px solid var(--ink);overflow:hidden}.lv .bar i{display:block;height:100%;background:#3fae7f;border-radius:99px;transition:width .3s}
+.lv .pz{height:min(56vh,70vw);max-width:100%;display:block}.lv .bt{display:flex;gap:2.4vmin;align-items:center;justify-content:center;height:36vmin}.lv .bt i{width:9vmin;height:9vmin;border-radius:50%;background:#fff;transition:transform .12s,background-color .12s}.lv .bt i.x{width:3.4vmin;height:3.4vmin;opacity:.7}.lv .bt i.now:not(.x){background:#17151f;transform:scale(1.5)}
 .lv .pic{background:#fff;border-radius:24px;width:min(46vmin,90%);display:block}
 @keyframes lvb{0%,100%{transform:translateY(0) scale(1.04,.96)}45%{transform:translateY(-14px)}}.lv .bob svg{display:block;height:clamp(150px,34vmin,300px)}.lv .bob{animation:lvb 1.4s ease-in-out infinite;transform-origin:50% 100%}
 @media (orientation:portrait){.lv .duo{grid-template-columns:1fr}.lv .pad{width:100%}}
@@ -31,6 +32,13 @@ const picture = (parts, cls = 'pic') => `<svg class="${cls}" viewBox="0 0 300 ${
 const DIR = { L: [-1, 0, 8, '←', '왼쪽'], R: [1, 0, 2, '→', '오른쪽'], U: [0, -1, 1, '↑', '위'], D: [0, 1, 4, '↓', '아래'] };
 const maze = (w, n, x, y) => { const s = 60; let p = ''; w.forEach((b, i) => { const a = i % n * s, c = Math.floor(i / n) * s; if (!(b & 1)) p += `M${a} ${c}h${s}`; if (!(b & 8)) p += `M${a} ${c}v${s}`; if (!(b & 2)) p += `M${a + s} ${c}v${s}`; if (!(b & 4)) p += `M${a} ${c + s}h${s}`; });
   return `<svg class="maze" viewBox="-10 -10 ${n * s + 20} ${n * s + 20}" role="img" aria-label="미로"><path d="${p}" stroke="#17151f" stroke-width="7" stroke-linecap="round" fill="none"/><text x="${(n - .5) * s}" y="${(n - .5) * s}" font-size="40" text-anchor="middle" dominant-baseline="central">🏁</text><circle cx="${(x + .5) * s}" cy="${(y + .5) * s}" r="19" fill="#ff7f6b"/><circle cx="${(x + .5) * s - 6}" cy="${(y + .5) * s - 3}" r="3"/><circle cx="${(x + .5) * s + 6}" cy="${(y + .5) * s - 3}" r="3"/></svg>`; };
+// 퍼즐: 그림을 세로로 나누고 이음매마다 같은 모양을 놓는다. i가 -1이면 전체 그림
+const PB = ['#ffcf1f', '#6fd3ff', '#1fc48b', '#ff8fc0', '#a274ff', '#ff8a2b', '#ffffff', '#4d8dff'], PF = ['#ff5a3c', '#17151f', '#ffffff', '#17151f', '#ffcf1f', '#ffffff', '#4d8dff', '#ffcf1f'];
+const SHAPE = ['M0-70A70 70 0 1 1 0 70 70 70 0 1 1 0-70z', 'M0-80L22-28 78-24 35 12 48 66 0 36-48 66-35 12-78-24-22-28z', 'M0 74C-96 10-70-66-26-66-10-66 0-54 0-42 0-54 10-66 26-66 70-66 96 10 0 74z', 'M0-82L70 0 0 82-70 0z', 'M-68-68H68V68H-68z', 'M0-78L80 62H-80z', 'M-26-76H26V-26H76V26H26V76H-26V26H-76V-26H-26z', 'M-78 18A78 78 0 0 1 78 18H52C52 40 26 40 26 18H0C0 40-26 40-26 18-26 40-52 40-52 18z'];
+const puzzle = (p, i, n) => { const [b, s, y] = p.map(q => Math.abs(q | 0)), W = 200, H = 260, N = Math.max(1, Math.min(8, n | 0)), id = 'pz' + Math.random().toString(36).slice(2), h = [90, 130, 170][y % 3]; let g = `<rect x="-40" width="${W * N + 80}" height="${H}" fill="${PB[b % 8]}"/><path d="M-40 ${H - h + 30}${`q50-46 100 0t100 0`.repeat(N + 1)}" fill="none" stroke="${PF[b % 8]}" stroke-width="16" opacity=".35"/>`; for (let k = 1; k < N; k++) g += `<path transform="translate(${W * k} 130) scale(1.25)" d="${SHAPE[s % SHAPE.length]}" fill="${PF[b % 8]}"/>`;
+  const L = i > 0 ? 'V156a26 26 0 1 0 0-52V0' : 'V0', R = i < N - 1 ? 'V104a26 26 0 1 1 0 52V260' : 'V260';
+  if (i < 0) return `<svg viewBox="0 0 ${W * N} ${H}" role="img" aria-label="이어진 그림">${g}${[...Array(N - 1)].map((_, k) => `<path d="M${W * (k + 1)} 0V104a26 26 0 1 1 0 52V260" fill="none" stroke="#17151f" stroke-width="3" opacity=".5"/>`).join('')}</svg>`;
+  return `<svg class="pz" viewBox="${W * i - 4} -4 ${W + 56} ${H + 8}" role="img" aria-label="그림 조각"><clipPath id="${id}"><path d="M${W * i} 0H${W * (i + 1)}${R}H${W * i}${L}z"/></clipPath><g clip-path="url(#${id})">${g}</g><path d="M${W * i} 0H${W * (i + 1)}${R}H${W * i}${L}z" fill="none" stroke="#17151f" stroke-width="4"/></svg>`; };
 const PLANT = ['🟤', '🌱', '🌿', '🪴', '🌷'];
 const cols = n => n > 24 ? 7 : n > 12 ? 6 : n > 6 ? 5 : 3;
 
@@ -59,7 +67,8 @@ function render(el, st, send) {
       pad.onpointerup = pad.onpointercancel = e => { if (!cur || e.pointerId !== cur.id) return; const s = cur.c + ':' + cur.p.map(x => x.join(',')).join(' '); D.push(s); size += s.length + 1; cur = null; };
       q('.undo').onclick = () => { if (D.length) { size -= D.pop().length + 1; g.lastChild.remove(); } }; q('.go').onclick = () => { if (!D.length) return; sent(); send(D.join(';')); }; },
     // 색이나 소리로 짝을 찾고, 찾은 친구의 번호를 누른다
-    find() { el.innerHTML = `<div class="full" style="background:${/^#[0-9a-f]{6}$/i.test(st.bg) ? st.bg : '#ffd54a'}"><div class="big">${esc(st.big)}</div><h1>${esc(st.title)}</h1>${note}<button class="go">찾았어요!</button></div>`;
+    find() { const A = st.art, art = A?.k === 'puz' ? () => puzzle(A.p, A.i, A.n) : A?.k === 'beat' ? () => `<div class="bt">${[...String(A.p).replace(/[^01]/g, '')].map(c => `<i class="${c === '1' ? '' : 'x'}"></i>`).join('')}</div>` : null; el.innerHTML = `<div class="full" style="background:${/^#[0-9a-f]{6}$/i.test(st.bg) ? st.bg : '#ffd54a'}">${art ? art() : `<div class="big">${esc(st.big)}</div>`}<h1>${esc(st.title)}</h1>${note}<button class="go">찾았어요!</button></div>`;
+      if (st.art?.k === 'beat') { clearInterval(el._i); const b = qa('.bt i'); let t = 0; el._i = setInterval(() => { if (!b[0].isConnected) return clearInterval(el._i); const k = t++ % (b.length + 2); b.forEach((x, j) => x.classList.toggle('now', j === k)); if (b[k] && !b[k].classList.contains('x')) try { navigator.vibrate?.(70); } catch {} }, 400); }
       const ask = () => { el.innerHTML = `<h1>찾은 친구는 몇 번이에요?</h1>${err}<div class="cells" style="grid-template-columns:repeat(${cols(st.nums.length)},minmax(0,1fr))">${st.nums.map(x => `<button data-n="${x}">${x}</button>`).join('')}</div><button class="re">내 화면 다시 보기</button>`; qa('[data-n]').forEach(b => b.onclick = () => { sent(); send(+b.dataset.n); }); q('.re').onclick = () => { el._r = null; st.err = ''; render(el, st, send); }; };
       q('.go').onclick = ask; if (st.err) ask(); },
     path() { const old = q('.maze') && el._path; el.innerHTML = `<h1 style="font-size:clamp(24px,4.6vmin,44px)">${esc(st.title)}</h1><div class="walk">${maze(st.w, st.n, st.x, st.y)}<div class="keys" style="grid-template-columns:repeat(${st.dirs === 'UD' ? 1 : st.dirs.length},auto)">${[...st.dirs].map(d => `<button data-d="${d}" aria-label="${DIR[d][4]}">${DIR[d][3]}</button>`).join('')}</div></div>${note}`; el._path = 1; qa('[data-d]').forEach(b => b.onclick = () => { qa('[data-d]').forEach(x => x.disabled = true); setTimeout(() => qa('[data-d]').forEach(x => x.disabled = false), 1500); send(b.dataset.d); }); },
@@ -69,5 +78,5 @@ function render(el, st, send) {
   };
   (Object.hasOwn(T, st.t) ? T[st.t] : T.wait)();
 }
-window.LiveUI = { setSock: i => { mySock = i; }, render, picture, okDraw, maze, DIR, PLANT, chair, esc };
+window.LiveUI = { puzzle, SHAPE, setSock: i => { mySock = i; }, render, picture, okDraw, maze, DIR, PLANT, chair, esc };
 }
