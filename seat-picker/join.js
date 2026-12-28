@@ -16,12 +16,17 @@ function enter(c) {
   drop(); code = c; room = null; seats = null; mine = null; const old = mem.get(); no = old.code === c ? old.no : null; joined = was = false;
   paint(`${chair()}<h1>들어가는 중이에요</h1>`); let r = 0;
   off.push(ref().onSnapshot(s => { if (!s.exists) { if (s.metadata?.fromCache) return; return askCode(was ? '연결이 끝났어요. 수고했어요!' : '번호를 다시 확인해 주세요.'); } room = s.data(); draw(); }, () => askCode('번호를 다시 확인해 주세요.')));
-  off.push(ref().collection('seats').onSnapshot(s => { seats = Object.fromEntries(s.docs.map(d => [d.id, d.data().uid])); check(); }, () => {}));
+  off.push(ref().collection('seats').onSnapshot({ includeMetadataChanges: true }, s => { seats = Object.fromEntries(s.docs.filter(d => !d.metadata.hasPendingWrites).map(d => [d.id, d.data().uid])); check(); }, () => {}));
 }
 let outOff = null;
+// 내 번호로 온 화면 듣기. 끊기면 잠시 뒤 다시 듣는다
+function hear() {
+  outOff?.(); const c = code, x = no;
+  outOff = ref().collection('out').doc(String(no)).onSnapshot(s => { try { mine = s.exists ? JSON.parse(s.data().v) : null; } catch { mine = null; } draw(); }, () => setTimeout(() => { if (joined && code === c && no === x) hear(); }, 1500)); off.push(() => outOff?.());
+}
 function check() {
   const ok = no != null && seats[no] === uid;
-  if (ok && !joined) { joined = was = true; mem.set({ code, no }); mine = null; outOff = ref().collection('out').doc(String(no)).onSnapshot(s => { try { mine = s.exists ? JSON.parse(s.data().v) : null; } catch { mine = null; } draw(); }, () => {}); off.push(outOff); }
+  if (ok && !joined) { joined = was = true; mem.set({ code, no }); mine = null; hear(); }
   if (!ok && joined) { joined = false; outOff?.(); mine = null; no = null; v._r = null; }
   if (!ok && !joined && no != null && seats[no] && seats[no] !== uid) no = null;
   draw();
