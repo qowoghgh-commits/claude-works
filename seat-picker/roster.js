@@ -15,7 +15,12 @@ function table(rows) {
 function text(t) {
   const ls = t.split(/\r?\n/).filter(l => l.trim());
   if (ls.some(l => l.includes('\t'))) return table(ls.map(l => l.split('\t')));
-  return ls.flatMap(l => l.split(/[,;]+/)).map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(\d{1,3})\s*(?:번|[.):])?\s+(.+)$|^(\d{1,3})[.)](.+)$/); return m ? { no: +(m[1] || m[3]), name: (m[2] || m[4]).trim().slice(0, 12) } : { no: null, name: s.slice(0, 12) }; }).filter(r => !/^\d+$/.test(r.name));
+  const tidy = s => s.replace(/\s+(남|여|남자|여자|남학생|여학생)$/, '').trim();
+  return ls.flatMap(l => l.split(/[,;、]+/)).map(s => s.trim()).filter(Boolean).flatMap(s => {
+    // 한 줄에 여러 명: "1 김민준 2 이서연" 또는 "김민준 이서연 박도윤"
+    const many = [...s.matchAll(/(\d{1,3})\s*(?:번|[.):])?\s*([가-힣]{2,6})/g)]; if (many.length > 1) return many.map(m => ({ no: +m[1], name: m[2] }));
+    const w = s.split(/\s+/); if (w.length > 2 && w.every(x => /^[가-힣]{2,5}$/.test(x))) return w.map(name => ({ no: null, name }));
+    const m = s.match(/^(\d{1,3})\s*(?:번|[.):-])?\s*(\D.*)$/); return [m ? { no: +m[1], name: tidy(m[2]).slice(0, 12) } : { no: null, name: tidy(s).slice(0, 12) }]; }).filter(r => r.name && !/^\d+$/.test(r.name) && !/^(번호|이름|성명|번호 ?이름|합계|총원)$/.test(r.name));
 }
 function csv(t) {
   const rows = [[]]; let c = '', q = false;
