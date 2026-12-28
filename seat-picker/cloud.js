@@ -16,11 +16,11 @@ const Cloud = {
       // 신청 목록은 관리자만 읽을 수 있다. 읽히면 관리자다
       try { await db.collection('access').limit(1).get(); Cloud.isOwner = true; } catch (e) { Cloud.isOwner = false; if (e.code !== 'permission-denied') return L.error(e); }
       if (uid !== u.uid) return;
-      if (Cloud.isOwner) return open(me);
+      if (Cloud.isOwner) return enter(me);
       const ref = db.collection('access').doc(uid);
       try { if (!(await ref.get()).exists) await ref.set({ email: u.email, name: me.name, ok: false, at: Date.now() }); } catch (e) { return L.error(e); }
       let entered = false;
-      off.push(ref.onSnapshot(s => { const ok = s.exists && s.data().ok === true; if (ok && !entered) { entered = true; open(me); } else if (!ok) { entered = false; L.user({ state: 'wait', ...me }); } }, L.error));
+      off.push(ref.onSnapshot(s => { const ok = s.exists && s.data().ok === true; if (ok && !entered) { entered = true; enter(me); } else if (!ok) { entered = false; L.user({ state: 'wait', ...me }); } }, L.error));
     });
   },
   async login(keep) {
@@ -41,7 +41,7 @@ const Cloud = {
     if (!Cloud.isOwner) await db.collection('access').doc(uid).delete(); await auth.signOut();
   }
 };
-function open(me) {
+function enter(me) {
   L.user({ state: 'in', ...me });
   off.push(mine().collection('classes').onSnapshot(s => { if (!s.metadata.fromCache) L.classes(s.docs.map(d => ({ id: d.id, ...d.data() }))); }, L.error));
 }
