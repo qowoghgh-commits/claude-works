@@ -34,9 +34,31 @@ const Cloud = {
   requests: async () => live ? (await db.collection('access').get()).docs.map(d => ({ id: d.id, ...d.data() })) : [],
   approve: (id, ok) => db.collection('access').doc(id).update({ ok }),
   reject: id => db.collection('access').doc(id).delete(),
+  // 실시간 놀이방
+  room: {
+    ref: null, uid: () => uid,
+    async open(nums) {
+      const all = db.collection('rooms'), q = await all.where('owner', '==', uid).get(), now = Date.now(); let code = null;
+      for (const d of q.docs) if (!code && d.data().at > now - 36e6) code = d.id; else await Cloud.room.erase(d.ref);
+      if (code) { Cloud.room.ref = all.doc(code); await Cloud.room.ref.update({ nums, open: true }); return code; }
+      for (let i = 0; i < 6; i++) { code = String(100000 + crypto.getRandomValues(new Uint32Array(1))[0] % 900000); const ref = all.doc(code);
+        try { if ((await ref.get()).exists) continue; await ref.set({ owner: uid, at: now, open: true, nums, pub: '{}' }); Cloud.room.ref = ref; return code; } catch (e) { if (i === 5) throw e; } }
+      throw Error('room');
+    },
+    watch(onSeats, onIn, onErr) {
+      const r = Cloud.room.ref, a = r.collection('seats').onSnapshot(s => onSeats(Object.fromEntries(s.docs.map(d => [d.id, d.data().uid]))), onErr);
+      const b = r.collection('in').onSnapshot(s => s.docChanges().forEach(c => { if (c.type !== 'removed') onIn(c.doc.id, c.doc.data()); }), onErr); return () => { a(); b(); };
+    },
+    set: d => Cloud.room.ref.update(d),
+    out(m) { const b = db.batch(); for (const [no, v] of Object.entries(m)) b.set(Cloud.room.ref.collection('out').doc(no), { v: JSON.stringify(v) }); return b.commit(); },
+    kick: no => Cloud.room.ref.collection('seats').doc(String(no)).delete(),
+    async clear(k, ref = Cloud.room.ref) { const q = await ref.collection(k).get(); if (q.docs.length) { const b = db.batch(); q.docs.forEach(d => b.delete(d.ref)); await b.commit(); } },
+    async erase(ref = Cloud.room.ref) { for (const k of ['in', 'out', 'seats']) await Cloud.room.clear(k, ref); await ref.delete(); }
+  },
   async wipe() {
     if (!live) { demo.all = {}; return Cloud.logout(); }
     off.forEach(f => f()); off = []; // 지우는 동안 빈 반이 새로 만들어지지 않게 먼저 끊는다
+    for (const d of (await db.collection('rooms').where('owner', '==', uid).get()).docs) await Cloud.room.erase(d.ref);
     const q = await mine().collection('classes').get(); for (const d of q.docs) await d.ref.delete();
     if (!Cloud.isOwner) await db.collection('access').doc(uid).delete(); await auth.signOut();
   }
