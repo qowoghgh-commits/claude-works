@@ -13,7 +13,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 'IBM Plex 
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--big);font-weight:400;line-height:1.12}
 button,select,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
+.pic.wh{height:auto!important;width:min(340px,100%);margin-inline:auto}
 [hidden]{display:none!important}label:focus-within:has(input[type=file]){outline:4px solid var(--ink)}
+.vow{background:#cdeedd;text-align:center;gap:24px;min-height:100dvh;overflow:hidden;padding-bottom:0}.vow>div{display:flex}.vow h1{font-size:clamp(44px,7vw,92px);line-height:1.15;margin-top:auto}.vow p{font-size:clamp(19px,2vw,26px)}.vow .b{align-self:center}.vow>svg{width:min(700px,100%);margin:auto auto 0;display:block;overflow:visible}
 :focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 .b{min-height:52px;padding:0 24px;border-radius:99px;background:#fff;font:400 20px var(--big);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
 .b.k{background:var(--ink);color:#fff}.b.lg{min-height:68px;font-size:26px}.b.s{min-height:44px;padding:0 18px;font-size:17px}.b:disabled{opacity:.4;cursor:default}
@@ -162,8 +164,9 @@ const thing=i=>{const [,a,c,b,d,x,y,t]=THINGS[i%24],p=(q,f,w)=>q?`<path d="${q}"
  return `<svg viewBox="-2 -2 52 52" aria-hidden="true">${p(b,d,3)}${p(a,c,3.5)}${t?`<path d="${t}" fill="#fff" fill-opacity=".7"/>`:''}<path d="${circle(x-8,y+3.2,1.9)+circle(x+8,y+3.2,1.9)}" fill="#ff5f7a" fill-opacity=".4"/><path d="${circle(x-4.5,y,1.7)+circle(x+4.5,y,1.7)}" fill="${INK}"/><path d="M${x-2} ${y+3.2}q2 2.4 4 0" fill="none" stroke="${INK}" stroke-width="1.5" stroke-linecap="round"/>${i>=24?`<path d="${circle(x-5,y,4)+circle(x+5,y,4)}M${x-1} ${y}h2" fill="#fff" fill-opacity=".35" stroke="${INK}" stroke-width="1.6"/>`:''}</svg>`};
 
 const BOMB=`<g class="wig"><path d="M132 26q6-18 24-14" fill="none" stroke="#c79a70" stroke-width="6" stroke-linecap="round"/><path d="M158 4l3 7 7 1-5 5 1 7-6-4-7 4 2-7-5-5 7-1z" fill="${CORAL}"/><rect x="118" y="22" width="22" height="14" rx="4" fill="#4a4168"/><circle cx="118" cy="74" r="42" fill="${INK}"/><circle cx="104" cy="70" r="4.5" fill="#fff"/><circle cx="130" cy="70" r="4.5" fill="#fff"/><ellipse cx="117" cy="86" rx="5" ry="6" fill="#fff"/></g>`;
-const WH=[['고르기','pick',YEL],['랜덤','rand',BLUE],['왕 마음','king',PINK],['고르기','pick',MINT],['랜덤','rand',LIL],['교환','swap',CORAL]];
-const wheel=(r=0,id='')=>`<g ${id?`id="${id}" `:''}style="transform-origin:120px 120px;transform:rotate(${r}deg)">${WH.map(([t,,c],i)=>{const a=(i*60-30-90)*Math.PI/180,b=a+Math.PI/3,f=v=>(120+112*Math.cos(v)).toFixed(1)+' '+(120+112*Math.sin(v)).toFixed(1);return `<path d="M120 120L${f(a)}A112 112 0 0 1 ${f(b)}z" fill="${c}" stroke="#fff" stroke-width="4"/><text x="120" y="46" text-anchor="middle" transform="rotate(${i*60} 120 120)" style="font:400 21px var(--big)" fill="${INK}">${t}</text>`}).join('')}<circle cx="120" cy="120" r="20" fill="#fff"/></g>`;
+
+const wheel=(l,rot=0,id='')=>{const m=l.length,a=360/m,h=a/2*Math.PI/180,X=(120*Math.sin(h)).toFixed(2),Y=(120-120*Math.cos(h)).toFixed(2),f=Math.min(26,430/m),col=i=>m%PAL.length===1&&i===m-1?CORAL:PAL[i%PAL.length];
+ return `<g${id?` id="${id}"`:''} style="transform-origin:120px 120px;transform:rotate(${rot}deg)">${l.map((n,i)=>`<g transform="rotate(${i*a} 120 120)">${m===1?`<circle cx="120" cy="120" r="120" fill="${YEL}"/>`:`<path d="M120 120L${240-X-120} ${Y}A120 120 0 ${a>180?1:0} 1 ${+X+120} ${Y}z" fill="${col(i)}"/>`}<text transform="translate(120 9) rotate(90)" dominant-baseline="central" style="font:400 ${Math.min(f,n?90/[...n].length:9)}px var(--big)" fill="${INK}">${esc(n)}</text></g>`).join('')}<circle cx="120" cy="120" r="19" fill="#fff"/></g>`};
 
 /* ---------- 상태와 저장 ---------- */
 const MAX=48,$=s=>document.querySelector(s),app=$('#app'),dlg=$('#dlg');
@@ -171,7 +174,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const uid=()=>Math.random().toString(36).slice(2,9);
 const still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const rnd=n=>Math.floor(Math.random()*n),shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-const fresh=()=>({at:0,cls:'우리 반',kids:[],lay:{shape:'two',rows:4,cols:3,per:2,size:4,caps:{},odd:'alone',avoid:true},sec:{on:false,pin:'',pair:[],apart:[],place:[]},hist:[],pts:{},hints:{}});
+const fresh=()=>({at:0,cls:'우리 반',kids:[],lay:{shape:'two',rows:4,cols:3,per:2,size:4,caps:{},odd:'alone',avoid:true},sec:{on:false,pin:'',pair:[],apart:[],place:[]},hist:[]});
 const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
 const norm=o=>{const f=fresh();return {...f,...o,lay:{...f.lay,...o.lay},sec:{...f.sec,...o.sec}}};
 let S=fresh(),V='gate',Gm=null,run=0,CID=null,CL=[],ME=null,dirty=false,pt;
@@ -249,22 +252,14 @@ const TILES=[
 ['same','같은 물건 짝꿍','같은 걸 고르면 짝이 돼요','0 0 240 130',apple(12,'l')+apple(118,'r')],
 ['king','왕의 배치','왕이 놓은 물건에 친구가 숨어요','0 0 240 130',chair(79,38,1.04,PINK,'wig',0,CROWN)+`<g class="hop d1"><path d="M36 74l5 10 11 1.6-8 8 2 11-10-5-10 5 2-11-8-8 11-1.6z" fill="${YEL}" stroke="${YEL}" stroke-width="4" stroke-linejoin="round"/></g><circle class="hop d2" cx="204" cy="94" r="15" fill="${MINT}"/>`],
 ['ladder','사다리 타기','끝까지 따라가면 내 자리','0 0 240 130',`<path d="M36 10v112M92 10v112M148 10v112M36 40h56M92 66h56M36 92h56" fill="none" stroke="#e2dcef" stroke-width="10" stroke-linecap="round"/><path d="M36 10v30h56v26h56v46" fill="none" stroke="${CORAL}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`+chair(166,60,.76,BLUE,'hop',1)],
-['nunchi','눈치 자리 싸움','혼자 고른 자리만 내 자리','0 0 240 130',chair(24,36,1,YEL,'l',1)+chair(140,36,1,LIL,'r',1)+`<path d="M120 8v14M102 14l7 11M138 14l-7 11" stroke="${CORAL}" stroke-width="6" stroke-linecap="round"/>`],
 ['tele','텔레파시 짝꿍','마음이 통한 친구를 찾아요','0 0 240 130',`<path d="M70 42C90 4 108 60 120 34s30-28 50 8" fill="none" stroke="${CORAL}" stroke-width="5" stroke-dasharray="1 11" stroke-linecap="round"/>`+chair(10,38,1,MINT,'wig')+chair(154,38,1,PINK,'wig d1')+`<path class="hop" d="M120 92c-34-22-18-46 0-29 18-17 34 7 0 29z" fill="${CORAL}"/>`],
-['race','캐릭터 경주','먼저 들어온 순서대로 골라요','0 0 520 130',`<path d="M10 124h500" stroke="#e2dcef" stroke-width="7" stroke-dasharray="26 18" stroke-linecap="round"/>`+chair(40,30,1,CORAL,'run')+chair(168,30,1,BLUE,'run d1',1)+chair(296,30,1,YEL,'run d2')+`<path d="M440 14v106" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M444 16h56v38h-56z" fill="${INK}"/><path d="M444 16h14v19h-14zM472 16h14v19h-14zM458 35h14v19h-14zM486 35h14v19h-14z" fill="#fff"/>`,1],
+['race','캐릭터 경주','들어온 순서대로 자리가 정해져요','0 0 520 130',`<path d="M10 124h500" stroke="#e2dcef" stroke-width="7" stroke-dasharray="26 18" stroke-linecap="round"/>`+chair(40,30,1,CORAL,'run')+chair(168,30,1,BLUE,'run d1',1)+chair(296,30,1,YEL,'run d2')+`<path d="M440 14v106" stroke="${INK}" stroke-width="8" stroke-linecap="round"/><path d="M444 16h56v38h-56z" fill="${INK}"/><path d="M444 16h14v19h-14zM472 16h14v19h-14zM458 35h14v19h-14zM486 35h14v19h-14z" fill="#fff"/>`,1],
 ['half','반쪽 찾기','나머지 조각을 가진 친구가 짝','0 0 240 130',[0,1].map(j=>`<svg x="${j?138:54}" y="16" width="50" height="100" viewBox="${j?24:-2} -2 26 52" class="x">${thing(0).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`).join('')],
 ['bomb','폭탄 돌리기','펑! 멈춘 친구가 카드를 뽑아요','0 0 240 130',BOMB],
-['roul','운명의 룰렛','고르기, 교환, 왕의 결정까지','0 0 240 130',`<g transform="translate(60 4) scale(.5)">${wheel(12)}</g>`+chair(8,60,.7,BLUE,'hop')+chair(182,60,.7,PINK,'hop d1',1)],
-['auction','자리 경매','가진 점수로 원하는 자리를 따내요','0 0 520 130',chair(60,34,1,PINK,'hop')+chair(222,34,1,YEL,'wig',1,CROWN)+chair(384,34,1,BLUE,'hop d1',1)+[[166,70],[180,98],[340,84],[328,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="15" fill="#ffc21f" stroke="#f0a81f" stroke-width="4"/>`).join(''),1],
-['rev','거꾸로 경매','기다릴수록 보너스가 커져요','0 0 240 130',[0,1,2,3].map(i=>`<rect x="${24+i*34}" y="${92-i*22}" width="26" height="${32+i*22}" rx="9" fill="${PAL[i]}"/>`).join('')+chair(166,42,.95,CORAL,'hop',1)],
+['roul','운명의 룰렛','누구 이름에서 멈출까요?','0 0 240 130',`<g transform="translate(60 4) scale(.5)">${wheel(['','','','','',''],12)}</g>`+chair(8,60,.7,BLUE,'hop')+chair(182,60,.7,PINK,'hop d1',1)],
 ['small','가장 작은 수','아무와도 겹치지 않아야 해요','0 0 240 130',[[7,LIL],[1,YEL],[3,MINT]].map(([n,c],i)=>`<g class="hop d${i}"><rect x="${22+i*68}" y="${i===1?22:42}" width="60" height="78" rx="18" fill="${c}"/><text x="${52+i*68}" y="${i===1?76:96}" text-anchor="middle" style="font:400 42px var(--big)" fill="${INK}">${n}</text></g>`).join('')],
-['push','멈출까, 더 갈까','꽝이 나오기 전에 멈춰야 해요','0 0 240 130',['+3','+5','?'].map((n,i)=>`<g transform="rotate(${i*8-8} ${54+i*66} 110)"><rect x="${22+i*66}" y="26" width="66" height="90" rx="16" fill="${[MINT,YEL,CORAL][i]}" stroke="#fff" stroke-width="5"/><text x="${55+i*66}" y="82" text-anchor="middle" style="font:400 32px var(--big)" fill="${INK}">${n}</text></g>`).join('')],
-['box','비밀 상자 교환','바꿀까, 버틸까?','0 0 240 130',`<g class="l">${box(6,52,.68)}</g><g class="r">${box(136,52,.68)}</g><path d="M84 30q36-22 72 0m-12-10l13 11-15 6" fill="none" stroke="${CORAL}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>`],
-['predict','예측왕','정답에 가까울수록 먼저 골라요','0 0 240 130',`<g class="hop"><circle cx="66" cy="70" r="36" fill="#ffc21f" stroke="#f0a81f" stroke-width="6"/>${face(66,66,1)}</g><g class="wig"><rect x="136" y="38" width="72" height="72" rx="20" fill="${BLUE}"/>${face(172,70,1,1)}</g>`],
-['bingo','자리 빙고','한 줄을 완성하면 자리를 골라요','0 0 240 130',[...Array(9)].map((_,i)=>`<rect x="${64+i%3*39}" y="${8+Math.floor(i/3)*39}" width="34" height="34" rx="11" fill="${i%4?'#e2dcef':CORAL}"/>`).join('')],
-['who','나는 누구일까','힌트를 듣고 자리 주인을 맞혀요','0 0 240 130',chair(82,38,1,'#ffffff').replaceAll('#ffffff','#d9d1ea').replaceAll('#e4dcf0','#bdb2d6')+`<text class="hop" x="190" y="84" style="font:400 60px var(--big)" fill="${CORAL}">?</text><text class="hop d1" x="24" y="84" style="font:400 44px var(--big)" fill="${BLUE}">?</text>`],
-['map','보물 지도','힌트를 따라 내 자리를 찾아요','0 0 240 130',`<path d="M26 26l60-12 62 14 66-14v92l-66 12-62-14-60 12z" fill="#fbe3b4" stroke="#fbe3b4" stroke-width="8" stroke-linejoin="round"/><path d="M50 90q24-44 60-24t62-22" fill="none" stroke="#c79a70" stroke-width="6" stroke-dasharray="1 13" stroke-linecap="round"/><path class="wig" d="M176 34l22 22m0-22l-22 22" stroke="${CORAL}" stroke-width="9" stroke-linecap="round"/>`]];
-const TABS=[['운에 맡기기',['rand','same','ladder','half','bomb','roul','race']],['머리 쓰기',['auction','nunchi','small','push']],['함께하기',['king','tele']]];let tab=0;
+['push','멈출까, 더 갈까','꽝이 나오기 전에 멈춰야 해요','0 0 240 130',['+3','+5','?'].map((n,i)=>`<g transform="rotate(${i*8-8} ${54+i*66} 110)"><rect x="${22+i*66}" y="26" width="66" height="90" rx="16" fill="${[MINT,YEL,CORAL][i]}" stroke="#fff" stroke-width="5"/><text x="${55+i*66}" y="82" text-anchor="middle" style="font:400 32px var(--big)" fill="${INK}">${n}</text></g>`).join('')]];
+const TABS=[['운에 맡기기',['rand','same','ladder','half','bomb','roul','race']],['함께하기',['small','push','king','tele']]];let tab=0;
 function home(){stop();delete $('#toast').dataset.on;V='home';Gm=null;const n=here().length,out=act().length-n;
  app.innerHTML=`<aside class="home"><h1>오늘은<br>어디에<br>앉을까?</h1>
  <div><button class="b k lg" data-a="today" id="today">오늘의 방법 뽑기</button><p class="say" style="margin-top:12px" id="tsay">고르기 어려우면 눌러 보세요</p></div>
@@ -277,7 +272,7 @@ function home(){stop();delete $('#toast').dataset.on;V='home';Gm=null;const n=he
 function hold(el){let t;const go=()=>{clearTimeout(t);t=setTimeout(gate,3000)},no=()=>{clearTimeout(t);t=0};
  el.addEventListener('pointerdown',go);for(const e of['pointerup','pointerleave','pointercancel','blur','keyup'])el.addEventListener(e,no);
  el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat)go()})}
-const NEED=['same','half','tele'],FREE=['nunchi','tele','race','auction','rev','small','push','predict','bingo','roul'],lone=()=>{const d=plan(here().length);return !!d&&most(d)===1};
+const NEED=['same','half','tele'],FREE=['tele','small','push'],lone=()=>{const d=plan(here().length);return !!d&&most(d)===1};
 const can=k=>!(NEED.includes(k)&&lone())&&!(S.sec.on&&FREE.includes(k));
 async function today(){const all=TABS.flatMap(t=>t[1]).filter(can),pickd=all[rnd(all.length)];tab=TABS.findIndex(t=>t[1].includes(pickd));home();const id=++run,on=TABS[tab][1].filter(can),goal=on.indexOf(pickd),n=still()?0:8+goal,b=$('#today');b.disabled=true;
  for(let i=n?0:goal;;i++){app.querySelectorAll('.tile.on').forEach(e=>e.classList.remove('on'));const k=on[i%on.length];$('#t-'+k).classList.add('on');b.textContent=TILES.find(t=>t[0]===k)[1];
@@ -287,10 +282,12 @@ function play(g){const n=here().length;
  if(!act().length){kids();return}if(n<2)return toast('자리를 뽑으려면 두 명 이상 있어야 해요.');
  if(!plan(n)){layout();return toast(`자리가 모자라요. ${n}명이 앉을 책상을 더 놓아 주세요.`)}
  if(NEED.includes(g)&&lone())return toast('이 놀이는 짝이나 모둠으로 앉을 때 할 수 있어요. 자리 모양을 바꿔 주세요.');
- if(FREE.includes(g))return ({nunchi,tele,race})[g]?.(plan(n))??(G2[g]?.go(plan(n)));
- const a=arrange();if(!a)return toast('이 설정으로는 자리를 정할 수 없어요. 설정을 확인해 주세요.');
- if(G2[g])return G2[g].go(a);
- ({king,rand:random,same:x=>same(x),half:x=>same(x,1),ladder})[g](a)}
+ if(!FREE.includes(g)&&!arrange())return toast('이 설정으로는 자리를 정할 수 없어요. 설정을 확인해 주세요.');
+ promise(g)}
+/* 결과를 보기 전에 다 같이 약속 */
+function promise(g){stop();V='promise';Gm=null;app.innerHTML=`<main class="vow"><div>${backBtn}</div><h1>누구와 앉아도<br>반갑게 인사하기!</h1><p>싫은 표정이나 말 대신 “잘 부탁해!”라고 말해요.</p><button class="b k lg" data-a="vow" data-g="${g}" id="vow">약속했어요!</button><svg viewBox="0 0 640 230" aria-hidden="true">${chair(110,40,2.1,MINT,'l')+chair(330,40,2.1,PINK,'r')}</svg></main>`;$('#vow').focus({preventScroll:true})}
+function begin(g){if(FREE.includes(g))return g==='tele'?tele(plan(here().length)):G2[g].go(plan(here().length));const a=arrange();if(!a)return home();
+ if(G2[g])return G2[g].go(a);({king,race,rand:random,same:x=>same(x),half:x=>same(x,1),ladder})[g](a)}
 
 /* ---------- 랜덤 뽑기 ---------- */
 function random(a){stop();V='rand';Gm={k:'rand',ds:a.ds,ids:a.res,W:a.ds.W,done:0};drawRandom()}
@@ -395,19 +392,6 @@ function lgo(i){const g=Gm,id=run,b=g.b;if(g.done.includes(i)||going.has(i))retu
  if(still())return fin();const c=document.createElement('div');c.className='lrun';c.innerHTML=mini(i);$('#lbox').append(c);const t0=performance.now(),T=3200;
  const step=t=>{if(run!==id||Gm!==g||g.b!==b){going.delete(i);return c.remove()}const f=Math.min(1,Math.max(0,(t-t0)/T)),at=trace(i,f);c.style.left=at[0]/10+'%';c.style.top=at[1]/5.6+'%';if(f<1)requestAnimationFrame(step);else{c.remove();fin()}};requestAnimationFrame(step)}
 
-/* ---------- 눈치 자리 싸움 ---------- */
-function nunchi(ds){stop();V='nunchi';const n=here().length,l=here().map(k=>k.id);Gm={k:'nunchi',ds,W:ds.W,ids:Array(n).fill(null),left:l,bid:{},cur:l[0],round:1};drawNun()}
-function drawNun(){const g=Gm;shell('#cfc4fa','눈치 자리 싸움','',bar(board(g.ds,g.W,i=>`<button class="seat" id="s${i}" data-a="bid" data-i="${i}"></button>`)));nunUI()}
-function nunUI(msg){const g=Gm,n=g.ids.length;g.ids.forEach((id,i)=>{const b=$('#s'+i),w=g.left.filter(x=>g.bid[x]===i);b.className='seat '+(id?'open':w.length?'bidd':'empty');b.innerHTML=id?filled(i,id):`<div class="in"><span class="no">${i+1}</span>${w.length?`<span class="bn">${esc(w.map(nameOf).join(' '))}</span>`:''}</div>`;b.setAttribute('aria-label',`${i+1}번 자리 ${id?nameOf(id):w.map(nameOf).join(', ')}`)});
- $('#cnt').textContent=`${n-g.left.length} / ${n}명`;const end=!g.left.length,all=!end&&g.left.every(x=>x in g.bid);
- $('#ext').innerHTML=end?'':`<div class="chips pool">${g.left.map(x=>`<button class="chip${x===g.cur?' cur':''}" data-a="ncur" data-i="${esc(x)}" aria-pressed="false">${esc(nameOf(x))}${x in g.bid?` <b>${g.bid[x]+1}</b>`:''}</button>`).join('')}</div>`;
- if(end){say(msg||'모두 자리를 찾았어요!','끝!');F(['자리표 보기','result',1])}
- else{say(msg||(all?'다 적었어요. 이제 공개해요!':'종이에 자리 번호를 쓰고 동시에 들어요. 이름과 번호를 차례로 눌러 주세요.'),all||!g.cur?`${g.round}번째 도전`:nameOf(g.cur));F(['공개!','nopen',1,!Object.keys(g.bid).length],['남은 친구는 랜덤으로','nrand'])}}
-function bid(i){const g=Gm;if(g.ids[i]||g.lock)return;if(!g.cur)return toast('먼저 이름을 눌러 주세요.');g.bid[g.cur]=i;g.cur=g.left.find(x=>!(x in g.bid))||null;nunUI()}
-async function nopen(){const g=Gm,id=++run,by={};g.left.forEach(x=>{if(x in g.bid)(by[g.bid[x]]??=[]).push(x)});const win=Object.entries(by).filter(([,w])=>w.length===1),lose=Object.entries(by).filter(([,w])=>w.length>1);
- g.lock=1;F(['공개!','nopen',1,1]);say('겹친 자리가 있을까요?');lose.forEach(([i])=>$('#s'+i).classList.add('bump'));const go=await wait(still()||!lose.length?0:1500,id);if(Gm===g)g.lock=0;if(!go)return;
- win.forEach(([i,[x]])=>g.ids[i]=x);const w=win.map(e=>e[1][0]);g.left=g.left.filter(x=>!w.includes(x));g.bid={};g.cur=g.left[0]||null;g.round++;nunUI(g.left.length?`${w.length}명이 자리를 찾았어요. 남은 자리로 다시 도전!`:undefined)}
-
 /* ---------- 텔레파시 짝꿍 ---------- */
 const QS=[['바다','산'],['강아지','고양이'],['여름','겨울'],['짜장면','짬뽕'],['아침형','저녁형'],['그림 그리기','노래 부르기'],['놀이공원','동물원'],['떡볶이','치킨'],['축구','피구'],['만화책','동화책'],['하늘 날기','투명 인간'],['딸기 맛','초코 맛'],['비 오는 날','눈 오는 날'],['과거로 여행','미래로 여행'],['혼자 쉬기','친구랑 놀기'],['버스','기차']];
 function tele(ds){stop();V='tele';const ids=here().map(k=>k.id);Gm={k:'tele',ds,W:ds.W,who:ids,ids:null,qs:shuf(QS),q:0,tot:3,like:true,ans:Object.fromEntries(ids.map(i=>[i,[]])),open:null};drawTele()}
@@ -430,24 +414,20 @@ function topen(){const g=Gm,c=g.ds.map((_,k)=>k).filter(k=>!g.open.includes(k));
  let e=0;for(let q=0;q<g.tot;q++)e+=w.every(x=>!!g.ans[x][q]===!!g.ans[w[0]][q]);teleUI(w.length<2?`${nameOf(w[0])}, 이번에는 혼자 앉아요.`:g.like?`${andOf(w.map(nameOf))}: ${g.tot}개 중 ${e}개가 같아요!`:`${andOf(w.map(nameOf))}: ${g.tot}개 중 ${g.tot-e}개가 달라요!`)}
 
 /* ---------- 캐릭터 경주 ---------- */
-function race(ds){stop();V='race';const ids=here().map(k=>k.id);Gm={k:'race',ds,W:ds.W,lane:shuf(ids),order:null,phase:'ready',ids:Array(ids.length).fill(null)};drawRace()}
-function drawRace(){const g=Gm;if(g.phase==='choose'){shell('#ffcf9a','캐릭터 경주','',bar(board(g.ds,g.W,i=>`<button class="seat" id="s${i}" data-a="rseat" data-i="${i}"></button>`)));return raceUI()}
- g.phase='ready';shell('#ffcf9a','캐릭터 경주',`<g transform="scale(.9) translate(-20 0)">${chair(40,30,1,CORAL,'run')+chair(168,30,1,BLUE,'run d1',1)}</g>`,`<div class="top"><h2 style="flex:1;font-size:30px">누가 먼저 들어올까?</h2><p id="cnt"></p></div><div class="track" id="track">${g.lane.map((x,i)=>`<div class="lane"><div class="racer" id="r${i}"><i>${mini(i)}</i><b>${esc(nameOf(x))}</b></div></div>`).join('')}</div>`);
- say('먼저 들어온 순서대로 자리를 골라요.','준비!');F(['출발!','rgo',1])}
-async function rgo(){const g=Gm,n=g.lane.length,id=++run,rank=shuf([...Array(n).keys()]);g.phase='run';F(['달리는 중','rgo',1,1]);
+/* 들어오는 순서는 자리표에 맞춰 미리 정해 두고, 4등부터는 한꺼번에 들어온다 */
+function race(a){stop();V='race';Gm={k:'race',ds:a.ds,W:a.ds.W,lane:shuf(a.res),ids:a.res};drawRace()}
+function drawRace(){const g=Gm;shell('#ffcf9a','캐릭터 경주',`<g transform="scale(.9) translate(-20 0)">${chair(40,30,1,CORAL,'run')+chair(168,30,1,BLUE,'run d1',1)}</g>`,`<div class="top"><h2 style="flex:1;font-size:30px">누가 먼저 들어올까?</h2><p id="cnt"></p></div><div class="track" id="track">${g.lane.map((x,i)=>`<div class="lane"><div class="racer" id="r${i}"><i>${mini(i)}</i><b>${esc(nameOf(x))}</b></div></div>`).join('')}</div>`);
+ say('들어온 순서대로 1번 자리부터 앉아요.','준비!');F(['출발!','rgo',1])}
+async function rgo(){const g=Gm,n=g.lane.length,id=++run,rank=g.ids.map(x=>g.lane.indexOf(x));F(['달리는 중','rgo',1,1]);
  if(!still()){for(const t of['셋','둘','하나']){say('',t);if(!await wait(600,id))return}say('힘내라!','출발!');$('#track').classList.add('go');
-  const R1=rank.map((_,i)=>({T:7500+rank.indexOf(i)*3500/n,a:.05+Math.random()*.1,f:1+rnd(3),p:Math.random()*6.28})),t0=performance.now();let k=0;
+  const R1=rank.map((_,i)=>({T:rank.indexOf(i)<3?7500+rank.indexOf(i)*600:9300+Math.random()*500,a:.05+Math.random()*.1,f:1+rnd(3),p:Math.random()*6.28})),t0=performance.now();let k=0;
   await new Promise(res=>{const step=t=>{if(id!==run)return res();let fin=0;R1.forEach((r,i)=>{const u=Math.min(1,Math.max(0,(t-t0)/r.T)),q=Math.min(1,Math.max(0,u+r.a*Math.sin(r.f*6.28*u+r.p)*4*u*(1-u)*(1-u)));if(u>=1)fin++;const e=$('#r'+i);e.style.left=`calc(${(u>=1?1:Math.min(.985,q))*100}% - ${(u>=1?1:Math.min(.985,q))*150}px)`;if(u>=1)e.classList.add('in1')});if(fin!==k){k=fin;$('#cnt').textContent=`${k} / ${n}명 도착`}if(fin<n)requestAnimationFrame(step);else res()};requestAnimationFrame(step)});
   if(id!==run)return}
- g.order=rank.map(i=>g.lane[i]);g.phase='done';say('이제 들어온 순서대로 자리를 골라요.',`1등 ${nameOf(g.order[0])}!`);F(['자리 고르러 가기','rpick',1])}
-function raceUI(){const g=Gm,n=g.ids.length,t=g.ids.filter(Boolean).length;g.ids.forEach((x,i)=>{const b=$('#s'+i);if(x&&b.dataset.on===x)return;b.dataset.on=x||'';b.className='seat '+(x?'open':'empty');b.innerHTML=x?filled(i,x,'drop'):`<span class="no">${i+1}</span>`;b.setAttribute('aria-label',`${i+1}번 자리 ${x?nameOf(x):'비어 있음'}`)});$('#cnt').textContent=`${t} / ${n}명`;
- $('#ext').innerHTML=t<n?`<ol class="queue" start="${t+1}">${g.order.slice(t,t+6).map((x,i)=>`<li${i?'':' class="now"'}><span>${t+i+1}</span>${esc(nameOf(x))}</li>`).join('')}</ol>`:'';
- if(t===n){say('모두 자리를 골랐어요!','끝!');F(['자리표 보기','result',1])}else{say('마음에 드는 자리를 눌러요.',nameOf(g.order[t]));F(['아무 데나 앉기','rany',1],['남은 친구는 랜덤으로','rrand'])}}
-function rseat(i){const g=Gm,t=g.ids.filter(Boolean).length;if(g.ids[i]||t>=g.ids.length)return;g.ids[i]=g.order[t];raceUI()}
-const freeSeats=()=>Gm.ids.map((_,i)=>i).filter(i=>!Gm.ids[i]);
+ if(!still()&&!await wait(900,id))return;say('모두 잘 달렸어요!',`1등 ${nameOf(g.ids[0])}!`);F(['자리에 앉기','rsit',1])}
+
 
 /* ---------- 놀이 2: 공통 ---------- */
-const G2={},REST=['남은 친구는 랜덤으로','rest'],SKIP=['바로 결과 보기','result'];
+const G2={},SKIP=['바로 결과 보기','result'];
 const free2=(k,ds,x)=>{stop();V=k;const l=here().map(p=>p.id);Gm={k,ds,W:ds.W,ids:Array(l.length).fill(null),left:l,...x};G2[k].draw()};
 const set2=(k,a,x)=>{stop();V=k;Gm={k,ds:a.ds,W:a.ds.W,ids:a.res,...x};G2[k].draw()};
 const put=(i,id)=>{Gm.ids[i]=id;Gm.left=Gm.left.filter(x=>x!==id)};
@@ -456,12 +436,12 @@ const seats=()=>bar(board(Gm.ds,Gm.W,i=>`<button class="seat" id="s${i}" data-a=
 const paint=(cls=()=>'')=>{const g=Gm;g.ids.forEach((x,i)=>{const b=$('#s'+i);b.setAttribute('aria-label',`${i+1}번 자리 ${x?nameOf(x):'비어 있음'}`);if(!x||b.dataset.on!==x){b.innerHTML=x?filled(i,x,'drop'):`<span class="no">${i+1}</span>`;b.dataset.on=x||''}b.className='seat '+(x?'open':'empty')+' '+cls(i)});$('#cnt').textContent=`${g.ids.filter(Boolean).length} / ${g.ids.length}명`};
 const over=()=>{if(Gm.left.length)return false;$('#ext').innerHTML='';say('모두 자리를 찾았어요!','끝!');F(['자리표 보기','result',1]);return true};
 const pool=(l,cur=()=>0,tag=()=>'',off=()=>0)=>`<div class="chips pool">${l.map(x=>`<button class="chip${cur(x)?' cur':''}" data-a="chip2" data-i="${esc(x)}"${off(x)?' disabled style="opacity:.4"':''}>${esc(nameOf(x))}${tag(x)!==''?` <b>${tag(x)}</b>`:''}</button>`).join('')}</div>`;
-const queue=(l,at)=>`<ol class="queue">${l.slice(0,6).map((x,i)=>`<li${i?'':' class="now"'}><span>${at+i+1}</span>${esc(nameOf(x))}</li>`).join('')}</ol>`;
-const cho=n=>[...n].map(c=>{const k=c.charCodeAt(0)-44032;return k>=0&&k<11172?'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'[Math.floor(k/588)]:/[0-9]/.test(c)?'#':'○'}).join(' ');
-const spin=async(l,id,n=14)=>{if(!still())for(let i=0;i<n;i++){$('#roll').textContent=nameOf(l[rnd(l.length)]);if(!await wait(60+(i/n)**2*200,id))return false}return id===run};
-/* 정해진 순서대로 자리 고르기 */
-const goPick=(order,t,c)=>{const ds=plan(here().length);free2('pick',ds,{left:order,t,c})};
-G2.pick={draw(){shell(Gm.c,Gm.t,'',seats());this.ui()},ui(){paint();if(over())return;const g=Gm;$('#ext').innerHTML=queue(g.left,g.ids.length-g.left.length);say('마음에 드는 자리를 눌러요.',nameOf(g.left[0]));F(['아무 데나 앉기','any2',1],REST)},seat(i){if(!Gm.ids[i]&&Gm.left.length){put(i,Gm.left[0]);this.ui()}}};
+const podium=l=>`<ol class="queue">${l.slice(0,3).map((x,i)=>`<li${i?'':' class="now"'}><span>${i+1}</span>${esc(nameOf(x))}</li>`).join('')}</ol>`;
+
+
+/* 정해진 순서대로 1번 자리부터 저절로 앉기 */
+const sit=(order,t,c,ds=plan(here().length))=>free2('sit',ds,{left:order.slice(),t,c});
+G2.sit={draw(){shell(Gm.c,Gm.t,'',seats());this.go()},async go(){const id=++run;paint();if(over())return;F(['한꺼번에 앉기','sall',1]);while(Gm.left.length){if(!await wait(still()?0:Gm.left.length===Gm.ids.length?500:420,id))return;const x=Gm.left[0],i=open2()[0];put(i,x);paint();say(`${i+1}번 자리!`,nameOf(x))}if(await wait(still()?0:600,id))over()},all(){stop();open2().forEach(i=>put(i,Gm.left[0]));paint();over()}};
 
 /* ---------- 폭탄 돌리기 ---------- */
 G2.bomb={go:a=>set2('bomb',a,{cards:Array(a.res.length).fill(null),who:null}),draw(){const n=Gm.ids.length;shell('#ffbcb0','폭탄 돌리기',BOMB,`<div class="top"><h2 style="flex:1;font-size:30px">폭탄이 멈추면 카드를 골라요</h2><p id="cnt"></p></div><div class="card"><div class="chips" id="ring"></div></div><div class="scroll"><div class="board" style="grid-template-columns:repeat(${Math.min(8,Math.ceil(Math.sqrt(n*2)))},minmax(72px,1fr));grid-auto-rows:minmax(80px,1fr);gap:12px">${Gm.cards.map((_,i)=>`<button class="seat card1" id="s${i}" data-a="seat2" data-i="${i}"></button>`).join('')}</div></div>`);this.ui()},
@@ -474,104 +454,38 @@ G2.bomb={go:a=>set2('bomb',a,{cards:Array(a.res.length).fill(null),who:null}),dr
   $('#roll').textContent='펑!';if(!await wait(still()?0:700,id))return;g.who=l[s];this.ui()},
  seat(i){const g=Gm;if(g.who==null||g.cards[i]!=null)return;const s=g.who;g.cards[i]=s;g.who=null;this.ui(`${nameOf(g.ids[s])}, ${s+1}번 자리!`)},any(){const c=Gm.cards.map((_,i)=>i).filter(i=>Gm.cards[i]==null);this.seat(c[rnd(c.length)])}};
 
-/* ---------- 자리 경매 ---------- */
-G2.auction={go:ds=>free2('auction',ds,{pts:Object.fromEntries(here().map(k=>[k.id,10+(S.pts[k.id]||0)])),at:null,amt:1,sel:[]}),draw(){Gm.lock=0;shell(YEL,'자리 경매','',seats());this.ui()},
- ui(msg){const g=Gm;paint(i=>i===g.at?'sel':'');if(over()){if(!g.paid){g.paid=1;S.pts={};save()}return}
-  if(g.at==null){say(msg||'경매에 올릴 자리를 눌러요. 한 사람이 10점씩 가지고 있어요.','');$('#ext').innerHTML=pool(g.left,()=>0,x=>g.pts[x]);return F(['아무 자리나 올리기','any2',1],REST)}
-  say('손가락으로 점수를 동시에 내요. 가장 많이 낸 친구를 모두 눌러 주세요.',`${g.at+1}번 자리`);
-  $('#ext').innerHTML=`<div class="card step" style="padding:8px 16px;margin-bottom:12px"><span>가장 높은 점수</span><div><button class="round" data-a="amt" data-i="-1" aria-label="점수 낮추기">−</button><output>${g.amt}</output><button class="round" data-a="amt" data-i="1" aria-label="점수 높이기">+</button></div></div>`+pool(g.left,x=>g.sel.includes(x),x=>g.pts[x],x=>g.pts[x]<g.amt);
-  F([g.sel.length>1?'동점! 추첨하기':'낙찰!','sold',1,!g.sel.length],['다른 자리 올리기','acancel'])},
- seat(i){const g=Gm;if(g.ids[i]||g.lock)return;g.at=i;g.sel=[];g.amt=1;this.ui()},chip(x){const g=Gm;if(g.at==null||g.lock)return;g.sel=g.sel.includes(x)?g.sel.filter(y=>y!==x):[...g.sel,x];this.ui()},
- async sold(){const g=Gm,id=++run,w=g.sel[rnd(g.sel.length)];g.lock=1;F(['두구두구','sold',1,1]);if(g.sel.length>1&&!await spin(g.sel,id))return;g.lock=0;g.pts[w]-=g.amt;const s=g.at;put(s,w);g.at=null;g.sel=[];this.ui(`${nameOf(w)}, ${g.amt}점에 ${s+1}번 자리 낙찰!`)}};
-
-/* ---------- 거꾸로 경매 ---------- */
-G2.rev={go:ds=>free2('rev',ds,{at:rnd(here().length),up:0,ph:'idle',got:{}}),draw(){if(Gm.ph==='up')Gm.ph='who';shell('#a9e0c8','거꾸로 경매','',seats());this.ui()},
- ui(msg){const g=Gm;if(g.left.length&&(g.at==null||g.ids[g.at])){const f=open2();g.at=f[rnd(f.length)]}paint(i=>g.left.length&&i===g.at?'sel':'');
-  if(over()){if(!g.paid){g.paid=1;for(const k in g.got)S.pts[k]=(S.pts[k]||0)+g.got[k];save()}say('모은 점수는 다음 자리 경매에서 쓸 수 있어요.');$('#ext').innerHTML=Object.keys(g.got).length?`<div class="chips">${Object.entries(g.got).filter(e=>e[1]).map(([k,v])=>`<span class="chip">${esc(nameOf(k))} <b>+${v}</b></span>`).join('')}</div>`:'';return}
-  if(g.ph==='idle'){$('#ext').innerHTML='';say(msg||'시간이 갈수록 보너스가 커져요. 먼저 “앉을게요!” 외치면 자리와 보너스를 가져가요.',`${g.at+1}번 자리`);F(['시작!','vgo',1],['다른 자리로','vnext'],REST)}
-  else{say('가장 먼저 외친 친구를 눌러요.',`+${g.up}점`);$('#ext').innerHTML=pool(g.left);F(['다시 올리기','vgo'])}},
- async run(){const g=Gm,id=++run;g.ph='up';g.up=0;$('#ext').innerHTML='';say(`${g.at+1}번 자리에 앉을 사람?`,'+0점');F(['“앉을게요!”','vstop',1]);while(g.up<10){if(!await wait(1300,id))return;g.up++;$('#roll').textContent=`+${g.up}점`}},
- chip(x){const g=Gm;if(g.ph!=='who')return;const s=g.at;put(s,x);g.got[x]=g.up;g.ph='idle';g.at=null;this.ui(`${nameOf(x)}, ${s+1}번 자리와 ${g.up}점!`)}};
-
-/* ---------- 숫자 내기: 가장 작은 수, 예측왕 ---------- */
-const NUM={small:['가장 작은 수','1부터 20 중 하나를 몰래 골라요',1,20],coin:['예측왕','동전 10번을 던지면 앞면은 몇 번?',0,10],dice:['예측왕','주사위 세 개를 더하면 얼마?',3,18],pump:['예측왕','풍선은 몇 번 불면 터질까?',1,20]};
-G2.num={draw(){const g=Gm,[t,q,a,b]=NUM[g.m];g.lock=0;shell(g.m==='small'?'#cfc4fa':'#a9c6ff',t,'',`<div class="top"><h2 style="flex:1;font-size:32px">${q}</h2><p id="cnt"></p></div><div class="nums">${[...Array(b-a+1)].map((_,i)=>`<button class="seat" id="n${a+i}" data-a="num" data-i="${a+i}"></button>`).join('')}</div>`);this.ui()},
- ui(){const g=Gm,[,,a,b]=NUM[g.m],c=Object.keys(g.bid).length;for(let v=a;v<=b;v++){const w=g.left.filter(x=>g.bid[x]===v),e=$('#n'+v);e.className='seat '+(w.length?'bidd':'');e.innerHTML=`<div class="in"><span class="no" style="font-size:30px;color:var(--ink)">${v}</span><span class="bn">${esc(w.map(nameOf).join(' '))}</span></div>`}
-  $('#cnt').textContent=`${c} / ${g.left.length}명`;if(g.order)return this.end();$('#ext').innerHTML=pool(g.left,x=>x===g.cur,x=>x in g.bid?g.bid[x]:'');say(g.cur?'종이에 쓰고 동시에 들어요. 이름과 숫자를 차례로 눌러 주세요.':'다 냈어요. 이제 공개해요!',g.cur?nameOf(g.cur):'');F(['공개!','nshow',1,!c],...(g.m==='small'?[]:[['다른 문제로 바꾸기','nq']]))},
- end(){const g=Gm;$('#ext').innerHTML=queue(g.order,0);say(g.msg,nameOf(g.order[0])+' 먼저!');F(['자리 고르러 가기','ngo',1])},
+/* ---------- 가장 작은 수 ---------- */
+G2.small={go:ds=>{free2('small',ds,{bid:{},order:null});Gm.cur=Gm.left[0];G2.small.ui()},draw(){Gm.lock=0;shell('#cfc4fa','가장 작은 수','',`<div class="top"><h2 style="flex:1;font-size:32px">1부터 20 중 하나를 몰래 골라요</h2><p id="cnt"></p></div><div class="nums">${[...Array(20)].map((_,i)=>`<button class="seat" id="n${i+1}" data-a="num" data-i="${i+1}"></button>`).join('')}</div>`);this.ui()},
+ ui(){const g=Gm,c=Object.keys(g.bid).length;for(let v=1;v<=20;v++){const w=g.left.filter(x=>g.bid[x]===v),e=$('#n'+v);e.className='seat '+(w.length?'bidd':'');e.innerHTML=`<div class="in"><span class="no" style="font-size:30px;color:var(--ink)">${v}</span>${w.length?`<span class="bn">${w.length}명</span>`:''}</div>`}
+  $('#cnt').textContent=`${c} / ${g.left.length}명`;if(g.order)return this.end();$('#ext').innerHTML=pool(g.left,x=>x===g.cur,x=>x in g.bid?'✓':'');say(g.cur?'종이에 쓰고 동시에 들어요. 이름과 숫자를 차례로 눌러 주세요.':'다 냈어요. 이제 공개해요!',g.cur?nameOf(g.cur):'');F(['공개!','nshow',1,!c])},
+ end(){const g=Gm;$('#ext').innerHTML=g.top.length?podium(g.top):'';say(g.msg,g.top.length?nameOf(g.top[0])+'!':'모두 겹쳤어요!');F(['자리에 앉기','ngo',1])},
  chip(x){if(!Gm.order&&!Gm.lock){Gm.cur=x;this.ui()}},num(v){const g=Gm;if(!g.cur||g.order||g.lock)return;g.bid[g.cur]=v;g.cur=g.left.find(x=>!(x in g.bid))||null;this.ui()},
- async show(){const g=Gm,id=++run,inn=shuf(g.left.filter(x=>x in g.bid)),out=shuf(g.left.filter(x=>!(x in g.bid)));g.lock=1;F(['두구두구','nshow',1,1]);$('#ext').innerHTML='';
-  if(g.m==='small'){const n=x=>inn.filter(y=>g.bid[y]===g.bid[x]).length,u=inn.filter(x=>n(x)===1).sort((a,b)=>g.bid[a]-g.bid[b]);say('겹친 수는 빠져요!','');inn.forEach(x=>$('#n'+g.bid[x]).classList.add(n(x)>1?'bump':'mate'));if(!await wait(still()?0:1700,id))return;g.order=[...u,...shuf(inn.filter(x=>n(x)>1)),...out];g.msg=u.length?`겹치지 않은 가장 작은 수는 ${g.bid[u[0]]}! 겹친 친구들은 그다음에 추첨 순서로 골라요.`:'모두 겹쳤어요! 순서는 추첨으로 정했어요.'}
-  else{let v=0;const goal=1+rnd(20),steps=g.m==='coin'?10:g.m==='dice'?3:goal;for(let i=0;i<steps;i++){if(!await wait(still()?0:g.m==='dice'?900:g.m==='coin'?480:260,id))return;const r=g.m==='coin'?rnd(2):g.m==='dice'?1+rnd(6):1;v+=r;say(g.m==='coin'?`${i+1}번째는 ${r?'앞면':'뒷면'}!`:g.m==='dice'?`주사위 ${r}!`:'후우!',g.m==='pump'?`${v}번`:g.m==='coin'?`앞면 ${v}번`:`합 ${v}`)}
-   $('#n'+v).classList.add('mate');if(!await wait(still()?0:1300,id))return;const d=x=>Math.abs(g.bid[x]-v);g.order=[...inn.sort((a,b)=>d(a)-d(b)),...out];g.msg=`정답은 ${v}! 가까운 순서대로 골라요.`}
-  const w=g.order[0];g.lock=0;this.end();const e=$('#n'+g.bid[w]);e?.classList.add('mate')}};
-G2.small={go:()=>startNum('small')};G2.predict={go:()=>startNum(['coin','dice','pump'][rnd(3)])};
-const startNum=m=>{free2('num',plan(here().length),{m,bid:{},order:null});Gm.cur=Gm.left[0];G2.num.ui()};
+ async show(){const g=Gm,id=++run,inn=g.left.filter(x=>x in g.bid),n=x=>inn.filter(y=>g.bid[y]===g.bid[x]).length;g.lock=1;F(['두구두구','nshow',1,1]);$('#ext').innerHTML='';say('겹친 수는 빠져요!','');inn.forEach(x=>$('#n'+g.bid[x]).classList.add(n(x)>1?'bump':'mate'));if(!await wait(still()?0:1700,id)){g.lock=0;return}
+  g.top=inn.filter(x=>n(x)===1).sort((a,b)=>g.bid[a]-g.bid[b]);g.order=[...g.top,...shuf(g.left.filter(x=>!g.top.includes(x)))];g.msg=g.top.length?`겹치지 않은 가장 작은 수는 ${g.bid[g.top[0]]}! 작은 수부터 앉고, 나머지는 추첨으로 앉아요.`:'이번에는 모두 추첨으로 앉아요.';g.lock=0;this.end();if(g.top.length)$('#n'+g.bid[g.top[0]]).classList.add('mate')}};
 
 /* ---------- 멈출까, 더 갈까 ---------- */
 G2.push={go:ds=>{let d;do d=shuf([1,2,3,4,5,1,2,3,4,5,0,0]);while(!d[0]||!d[1]);free2('push',ds,{deck:d,n:0,sum:0,pt:{},order:null})},draw(){shell('#ffcf9a','멈출까, 더 갈까','',`<div class="top"><h2 style="flex:1;font-size:30px">서 있으면 계속, 앉으면 점수 확정</h2><p id="cnt"></p></div><div class="nums" style="flex:0 1 auto;grid-auto-rows:110px">${Gm.deck.map((_,i)=>`<div class="seat card1" id="n${i}"></div>`).join('')}</div><div class="card" style="flex:1"><h3>아직 서 있는 친구</h3><div class="chips" id="up"></div><h3 style="margin-top:22px">앉은 친구</h3><div class="chips" id="dn"></div></div>`);this.ui()},
- ui(msg){const g=Gm,up=g.left.filter(x=>!(x in g.pt)),dn=g.left.filter(x=>x in g.pt);g.deck.forEach((v,i)=>{const e=$('#n'+i),o=i<g.n;e.className='seat card1'+(o?' up'+(v?' mate':' bump'):'');e.innerHTML=`<span class="no flip" style="color:var(--ink);font-size:32px">${o?v?'+'+v:'꽝':'?'}</span>`});
+ ui(msg){const g=Gm,up=g.left.filter(x=>!(x in g.pt)),dn=g.left.filter(x=>g.pt[x]>0);g.deck.forEach((v,i)=>{const e=$('#n'+i),o=i<g.n;e.className='seat card1'+(o?' up'+(v?' mate':' bump'):'');e.innerHTML=`<span class="no flip" style="color:var(--ink);font-size:32px">${o?v?'+'+v:'꽝':'?'}</span>`});
   $('#up').innerHTML=up.map(x=>`<button class="chip" style="background:var(--pick)" data-a="chip2" data-i="${esc(x)}">${esc(nameOf(x))}</button>`).join('')||'없어요.';$('#dn').innerHTML=dn.map(x=>`<span class="chip" style="background:var(--bg)">${esc(nameOf(x))} <b>${g.pt[x]}</b></span>`).join('')||'없어요.';$('#cnt').textContent=`${up.length}명 도전 중`;
-  if(g.order){$('#ext').innerHTML=queue(g.order,0);say(msg||'점수가 높은 순서대로 골라요.',nameOf(g.order[0])+' 먼저!');return F(['자리 고르러 가기','ngo',1])}
-  say(msg||(g.n?'멈출 친구는 지금 앉아요. 앉은 친구의 이름을 눌러 주세요.':'모두 일어나요! 꽝이 나오면 서 있던 친구는 0점이에요.'),`${g.sum}점`);F(['카드 뒤집기','pflip',1])},
+  if(g.order){$('#ext').innerHTML=podium(g.order.filter(x=>g.pt[x]>0));say(msg||'점수가 높은 순서대로 앉아요.',g.pt[g.order[0]]>0?nameOf(g.order[0])+'!':'꽝!');return F(['자리에 앉기','ngo',1])}
+  say(msg||(g.n?'멈출 친구는 지금 앉아요. 앉은 친구의 이름을 눌러 주세요.':'모두 일어나요! 꽝이 나오면 서 있던 친구는 추첨으로 앉아요.'),`${g.sum}점`);F(['카드 뒤집기','pflip',1])},
  stop(){const g=Gm;g.order=shuf(g.left).sort((a,b)=>g.pt[b]-g.pt[a])},
- flip(){const g=Gm,v=g.deck[g.n++];if(v){g.sum+=v;return this.ui()}g.left.forEach(x=>{if(!(x in g.pt))g.pt[x]=0});this.stop();this.ui('꽝! 이제 점수가 높은 순서대로 골라요.')},
+ flip(){const g=Gm,v=g.deck[g.n++];if(v){g.sum+=v;return this.ui()}g.left.forEach(x=>{if(!(x in g.pt))g.pt[x]=0});this.stop();this.ui(g.pt[g.order[0]]>0?'꽝! 점수가 높은 순서대로 앉고, 서 있던 친구는 추첨으로 앉아요.':'꽝! 이번에는 모두 추첨으로 앉아요.')},
  chip(x){const g=Gm;if(g.order||x in g.pt)return;if(!g.n)return toast('첫 카드를 뒤집은 다음부터 앉을 수 있어요.');g.pt[x]=g.sum;if(g.left.every(y=>y in g.pt))this.stop();this.ui()}};
 
-/* ---------- 비밀 상자 교환 ---------- */
-G2.box={go:a=>set2('box',a,{who:shuf(a.res),num:[...a.res.keys()],used:[],sel:null,open:null}),draw(){const n=Gm.who.length;shell('#ffc6d5','비밀 상자 교환',box(48,20),`<div class="top"><h2 style="flex:1;font-size:30px" id="bt"></h2><p id="cnt"></p></div><div class="scroll"><div class="board" style="grid-template-columns:repeat(${Math.ceil(Math.sqrt(n*1.5))},minmax(76px,1fr));grid-auto-rows:minmax(100px,1fr);gap:14px">${Gm.who.map((_,i)=>`<button class="seat" id="s${i}" data-a="seat2" data-i="${i}"></button>`).join('')}</div></div>`);this.ui()},
- ui(msg){const g=Gm,n=g.who.length;g.who.forEach((x,i)=>{const b=$('#s'+i),o=g.open?.includes(i);b.className='seat'+(o?' open':g.sel===i?' sel':g.used.includes(i)?' mate':' card1 up');b.innerHTML=`<div class="in${o?' flip':''}">${o?`<span class="no" style="color:var(--ink);font-size:32px">${g.ids.indexOf(x)+1}번</span>`:`<svg viewBox="-4 -4 152 84" aria-hidden="true">${box(0,0)}</svg><small>상자 ${g.num[i]+1}</small>`}${nm(nameOf(x)).replace('38px','27px')}</div>`;b.setAttribute('aria-label',`${nameOf(x)}, ${o?g.ids.indexOf(x)+1+'번 자리':'상자 '+(g.num[i]+1)}`)});
-  $('#bt').textContent=g.open?'상자를 열어요':'바꿀까, 버틸까?';
-  if(!g.open){$('#cnt').textContent=`${g.used.length/2}번 교환`;say(msg||(g.sel==null?'바꾸고 싶은 두 친구를 차례로 눌러요. 한 사람이 한 번만 바꿀 수 있어요.':'누구와 바꿀까요?'),g.sel==null?'':nameOf(g.who[g.sel]));F(['상자 열기 시작!','xopen',1])}
-  else{const e=g.open.length===n;$('#cnt').textContent=`${g.open.length} / ${n}개`;say(msg||(e?'상자를 모두 열었어요!':'상자를 누르면 자리가 나와요.'),'');e?F(['자리표 보기','result',1]):F(['다음 상자 열기','any2',1],SKIP)}},
- seat(i){const g=Gm;if(g.open){if(!g.open.includes(i)){g.open.push(i);this.ui(`${nameOf(g.who[i])}, ${g.ids.indexOf(g.who[i])+1}번 자리!`)}return}if(g.used.includes(i))return toast('이미 한 번 바꿨어요.');if(g.sel==null)g.sel=i;else if(g.sel===i)g.sel=null;else{const s=g.sel;[g.num[s],g.num[i]]=[g.num[i],g.num[s]];g.used.push(s,i);g.sel=null;return this.ui(`${nameOf(g.who[s])}, ${nameOf(g.who[i])} 상자를 바꿨어요!`)}this.ui()},
- any(){const c=Gm.who.map((_,i)=>i).filter(i=>!Gm.open.includes(i));this.seat(c[rnd(c.length)])},
- start(){const a=arrange();if(!a)return toast('이 설정으로는 자리를 정할 수 없어요. 설정을 확인해 주세요.');Gm.ds=a.ds;Gm.ids=a.res;Gm.open=[];Gm.sel=null;this.ui()}};
-
-/* ---------- 나는 누구일까 ---------- */
-G2.who={go:a=>set2('who',a,{at:0}),draw(){shell('#a9c6ff','나는 누구일까',art('who'),bar(board(Gm.ds,Gm.W,i=>`<div class="seat" id="s${i}"></div>`)));this.ui()},
- ui(msg){const g=Gm,n=g.ids.length;g.ids.forEach((x,i)=>{const b=$('#s'+i),o=i<g.at;b.className='seat '+(o?'open':i===g.at?'empty sel':'empty');if(!o||!b.dataset.on){b.dataset.on=o?1:'';b.innerHTML=o?filled(i,x,'flip'):`<span class="no">${i===g.at?'?':i+1}</span>`}});$('#cnt').textContent=`${g.at} / ${n}명`;
-  if(g.at>=n){$('#ext').innerHTML='';say(msg||'','다 맞혔어요!');return F(['자리표 보기','result',1])}
-  const x=g.ids[g.at],h=S.hints[x];say(msg||'이 자리의 주인은 누구일까요?','');$('#ext').innerHTML=`<div class="card c"><p class="note">${g.at+1}번 자리 힌트</p><p style="font:400 ${h?26:42}px/1.35 var(--big);overflow-wrap:anywhere">${esc(h||cho(nameOf(x)))}</p></div>`;F(['정답 공개','wshow',1],['힌트 쓰기','hints'],SKIP)}};
-function hints(){show(`<div class="col"><h2 id="dt">나는 누구일까 힌트</h2><p class="note">친구가 직접 써 준 소개만 넣어 주세요. 비워 두면 이름 초성이 힌트로 나와요. 학생들이 보지 않을 때 써 주세요.</p>${act().map(k=>`<div class="step"><label for="h-${esc(k.id)}" style="min-width:5em;font-weight:700">${esc(k.name)}</label><input type="text" id="h-${esc(k.id)}" data-hint="${esc(k.id)}" maxlength="50" value="${esc(S.hints[k.id]||'')}" placeholder="축구를 좋아하고 형이 있어요"></div>`).join('')}${done}</div>`)}
-
-/* ---------- 보물 지도 ---------- */
-const spots=ds=>ds.flatMap(d=>{const L=lines(d);return L.flatMap((n,r)=>[...Array(n)].map((_,k)=>({x:d.x+d.w*(k+.5)/n,y:d.y+d.h*(r+.5)/L.length})))});
-G2.map={go:a=>set2('map',a,{turn:shuf([...a.res.keys()]),at:0,cand:null,clue:[]}),draw(){shell(YEL,'보물 지도',art('map'),bar(board(Gm.ds,Gm.W,i=>`<div class="seat" id="s${i}"></div>`)));this.ui()},
- ui(msg){const g=Gm,n=g.ids.length,found=g.turn.slice(0,g.at),end=g.at>=n;if(!g.cand)g.cand=g.turn.slice(g.at);g.ids.forEach((x,i)=>{const b=$('#s'+i),o=found.includes(i);b.className='seat '+(o?'open':g.cand.includes(i)?'empty hit':'empty dim');if(!o||!b.dataset.on){b.dataset.on=o?1:'';b.innerHTML=o?filled(i,x,'flip'):`<span class="no">${i+1}</span>`}});$('#cnt').textContent=`${g.at} / ${n}명`;
-  if(end){$('#ext').innerHTML='';say(msg||'','다 찾았어요!');return F(['자리표 보기','result',1])}
-  say(msg||(g.clue.length?'점점 좁혀지고 있어요!':'내 자리는 어디에 숨었을까요?'),nameOf(g.ids[g.turn[g.at]]));$('#ext').innerHTML=g.clue.length?`<ul class="queue">${g.clue.map(c=>`<li>${c}</li>`).join('')}</ul>`:'';F(['힌트 열기','phint',1],['계속 보기','pauto'],SKIP)},
- step(){const g=Gm,t=g.turn[g.at];if(t==null)return;if(!g.cand)g.cand=g.turn.slice(g.at);
-  if(g.cand.length>1){const p=spots(g.ds),H=high(g.ds)/2,X=g.W/2,q=p[t],o=g.cand.slice().sort((a,b)=>a-b),mid=o[Math.floor((o.length-1)/2)],T=[];
-   if(q.y!==H)T.push([q.y<H?'앞쪽에 있어요':'뒤쪽에 있어요',i=>q.y<H?p[i].y<H:p[i].y>H]);if(q.x!==X)T.push([q.x<X?'칠판을 볼 때 왼쪽이에요':'칠판을 볼 때 오른쪽이에요',i=>q.x<X?p[i].x<X:p[i].x>X]);T.push([t%2?'번호가 짝수예요':'번호가 홀수예요',i=>i%2===t%2]);
-   const c=[...shuf(T),[t<=mid?`번호가 ${mid+1}번이거나 더 작아요`:`번호가 ${mid+1}번보다 커요`,i=>t<=mid?i<=mid:i>mid]].find(([,f])=>g.cand.some(i=>!f(i)));g.cand=g.cand.filter(c[1]);g.clue.push(c[0]);return this.ui()}
-  g.at++;g.cand=null;g.clue=[];this.ui(`${nameOf(g.ids[t])}, ${t+1}번 자리!`)},
- async auto(){const id=++run,g=Gm;while(g.at<g.ids.length){this.step();if(g.at<g.ids.length)F(['잠깐 멈추기','pstop',1],SKIP);if(!await wait(still()?300:900,id))return}}};
-
-/* ---------- 자리 빙고 ---------- */
-G2.bingo={go:ds=>free2('bingo',ds,{call:[],cur:null,last:null}),draw(){shell('#cfc4fa','자리 빙고','',seats());this.ui()},
- ui(msg){const g=Gm;paint(i=>g.ids[i]?'':g.call.includes(i)?'called':'');if(over())return;const f=open2().filter(i=>!g.call.includes(i));$('#ext').innerHTML=pool(g.left,x=>x===g.cur);
-  say(g.cur?`${nameOf(g.cur)}, 내 빙고 줄에 있는 색칠된 자리를 골라요.`:msg||(g.call.length?'빙고를 외친 친구의 이름을 눌러요.':`종이에 3×3 칸을 그리고 1~${g.ids.length} 중 아홉 개를 써요. 한 줄이 되면 빙고!`),g.last==null?'':`${g.last+1}번!`);F(['번호 부르기','bcall',1,!f.length&&g.call.length>=g.ids.length],REST)},
- call(){const g=Gm,f=g.ids.map((_,i)=>i).filter(i=>!g.call.includes(i));if(!f.length)return;g.last=f[rnd(f.length)];g.call.push(g.last);g.cur=null;this.ui()},chip(x){Gm.cur=Gm.cur===x?null:x;this.ui()},
- seat(i){const g=Gm;if(g.ids[i])return;if(!g.cur)return toast('빙고를 외친 친구의 이름을 먼저 눌러 주세요.');if(!g.call.includes(i))return toast('아직 부르지 않은 번호예요.');const x=g.cur;g.cur=null;put(i,x);this.ui(`${nameOf(x)}, ${i+1}번 자리!`)}};
-
 /* ---------- 운명의 룰렛 ---------- */
-G2.roul={go:ds=>{const l=here().map(k=>k.id);free2('roul',ds,{left:shuf(l),king:l[rnd(l.length)],rot:0,mode:null,sat:null})},draw(){shell('#ffcf9a','운명의 룰렛','',seats());$('#roll').insertAdjacentHTML('beforebegin',`<svg class="pic" viewBox="0 0 240 240" style="height:230px" aria-hidden="true">${wheel(Gm.rot,'wh')}<path d="M106 0h28l-14 24z" fill="${INK}"/></svg>`);if(Gm.mode==='spin')Gm.mode=null;this.ui()},
- ui(msg){const g=Gm,m=g.mode;paint(i=>m==='swap'&&i===g.sat?'sel':'');$('#ext').innerHTML='';if(m!=='swap'&&over())return;
-  if(m==='swap'){say('자리를 바꿀 친구를 눌러요.',nameOf(g.ids[g.sat]));return F(['그대로 앉기','okeep',1])}
-  const w=nameOf(g.left[0]);if(m==='pick'){say('원하는 자리를 골라요!',w);return F(['아무 데나 앉기','any2',1])}if(m==='king'){say(`오늘의 왕 ${nameOf(g.king)}의 선택! 앉을 자리를 정해 주세요.`,w);return F(['아무 데나 앉기','any2',1])}
-  say(msg||`오늘의 왕은 ${nameOf(g.king)}!`,w+' 차례');F(['돌리기!','ospin',1],REST)},
- async spin(){const g=Gm,id=++run,ok=WH.map((_,i)=>i).filter(i=>WH[i][1]!=='swap'||g.ids.some(Boolean)),k=ok[rnd(ok.length)];g.mode='spin';F(['도는 중','ospin',1,1]);g.rot=Math.ceil(g.rot/360)*360+(still()?0:1440)-k*60+rnd(40)-20;const e=$('#wh');e.style.transition='transform 2.6s cubic-bezier(.15,.7,.2,1)';e.style.transform=`rotate(${g.rot}deg)`;if(!await wait(still()?0:2750,id))return;
-  const t=WH[k][1];if(t==='pick'||t==='king'){g.mode=t;return this.ui()}const f=open2(),s=f[rnd(f.length)],x=g.left[0];put(s,x);if(t==='swap'){g.mode='swap';g.sat=s;return this.ui()}g.mode=null;this.ui(`${nameOf(x)}, ${s+1}번 자리!`)},
- seat(i){const g=Gm;if(g.mode==='swap'){if(!g.ids[i]||i===g.sat)return;const a=g.ids[g.sat],b=g.ids[i];g.ids[g.sat]=b;g.ids[i]=a;g.mode=null;return this.ui(`${nameOf(a)}, ${nameOf(b)} 자리를 바꿨어요!`)}if((g.mode==='pick'||g.mode==='king')&&!g.ids[i]){const x=g.left[0];put(i,x);g.mode=null;this.ui(`${nameOf(x)}, ${i+1}번 자리!`)}}};
+G2.roul={go:a=>set2('roul',a,{at:0,lap:shuf(a.res)}),draw(){shell('#ffcf9a','운명의 룰렛','',bar(board(Gm.ds,Gm.W,i=>`<div class="seat" id="s${i}"></div>`)));$('#roll').insertAdjacentHTML('beforebegin','<svg class="pic wh" viewBox="-4 -28 248 272" aria-hidden="true"></svg>');this.ui()},
+ ui(msg,name,spinning){const g=Gm,n=g.ids.length;g.ids.forEach((x,i)=>{const b=$('#s'+i),o=i<g.at;b.className='seat '+(o?'open':'empty');if(!o||!b.dataset.on){b.dataset.on=o?1:'';b.innerHTML=o?filled(i,x,'drop'):`<span class="no">${i+1}</span>`}});$('#cnt').textContent=`${g.at} / ${n}명`;
+  if(g.at>=n){say(msg||'모두 자리를 찾았어요!',name||'끝!');return F(['자리표 보기','result',1])}
+  if(spinning)return say(msg,name);{this.pic();say(msg||`${g.at+1}번 자리의 주인은 누구일까요?`,name||'');F(['돌리기!','ospin',1],['계속 돌리기','oauto'],SKIP)}},
+ pic(){const l=Gm.lap.filter(x=>Gm.ids.indexOf(x)>=Gm.at);$('.wh').innerHTML=wheel(l.map(nameOf),0,'wh')+`<path d="M106 -24h28l-14 27z" fill="${INK}" stroke="#fff" stroke-width="3" stroke-linejoin="round"/>`;return l},
+ async spin(auto){const g=Gm,id=++run,ms=auto?1500:3000;F(auto?['잠깐 멈추기','ostop',1]:['도는 중','ospin',1,1],SKIP);
+  do{const l=this.pic(),a=360/l.length,k=l.indexOf(g.ids[g.at]),e=$('#wh');say(`${g.at+1}번 자리의 주인은?`,'');if(!still()){e.getBoundingClientRect();e.style.transition=`transform ${ms}ms cubic-bezier(.15,.7,.2,1)`;e.style.transform=`rotate(${(auto?720:1440)-k*a+(Math.random()-.5)*a*.7}deg)`;if(!await wait(ms+150,id))return}
+   const x=g.ids[g.at++];this.ui(`${g.at}번 자리!`,nameOf(x),1);if(!await wait(still()?300:auto?500:900,id))return}while(auto&&g.at<g.ids.length);
+  if(g.at<g.ids.length)this.ui(`${g.at}번 자리에 앉아요!`,nameOf(g.ids[g.at-1]))}};
 const U=()=>G2[Gm.k];
-const ACT2={seat2:b=>U().seat(+b.dataset.i),chip2:b=>U().chip(b.dataset.i),any2:()=>{if(U().any)return U().any();const f=open2();U().seat(f[rnd(f.length)])},
- rest:()=>{stop();const g=Gm,l=shuf(g.left);open2().forEach(i=>put(i,l.pop()));g.mode=null;g.at=null;g.ph='idle';U().ui()},bgo:()=>U().roll(),
- amt:b=>{const g=Gm;g.amt=Math.min(10,Math.max(0,g.amt+ +b.dataset.i));g.sel=g.sel.filter(x=>g.pts[x]>=g.amt);U().ui()},sold:()=>U().sold(),acancel:()=>{Gm.at=null;U().ui()},
- vgo:()=>U().run(),vstop:()=>{stop();Gm.ph='who';U().ui()},vnext:()=>{const f=open2().filter(i=>i!==Gm.at);if(f.length)Gm.at=f[rnd(f.length)];U().ui()},
- num:b=>U().num(+b.dataset.i),nshow:()=>U().show(),nq:()=>{const o=['coin','dice','pump'];startNum(o[(o.indexOf(Gm.m)+1)%3])},ngo:()=>{const g=Gm;g.k==='push'?goPick(g.order,'멈출까, 더 갈까','#ffcf9a'):goPick(g.order,NUM[g.m][0],g.m==='small'?'#cfc4fa':'#a9c6ff')},pflip:()=>U().flip(),
- xopen:()=>U().start(),wshow:()=>{const g=Gm,x=g.ids[g.at++];U().ui(`${g.at}번 자리는 ${nameOf(x)}!`)},hints,
- phint:()=>U().step(),pauto:()=>U().auto(),pstop:()=>{stop();U().ui()},bcall:()=>U().call(),ospin:()=>U().spin(),okeep:()=>{Gm.mode=null;U().ui()}};
+const ACT2={seat2:b=>U().seat(+b.dataset.i),chip2:b=>U().chip(b.dataset.i),any2:()=>U().any(),bgo:()=>U().roll(),sall:()=>U().all(),num:b=>U().num(+b.dataset.i),nshow:()=>U().show(),pflip:()=>U().flip(),
+ ngo:()=>{const g=Gm;g.k==='push'?sit(g.order,'멈출까, 더 갈까','#ffcf9a'):sit(g.order,'가장 작은 수','#cfc4fa')},ospin:()=>U().spin(),oauto:()=>U().spin(true),ostop:()=>{stop();U().ui()}};
 
 /* ---------- 자리표 ---------- */
 function result(g){stop();V='result';Gm={k:'result',ds:g.ds,W:g.W,ids:g.ids,names:g.names||g.ids.map(nameOf),at:g.at||0,old:!!g.at,sel:null,flip:false};drawResult(true)}
@@ -580,16 +494,20 @@ function drawResult(party){const g=Gm,when=g.at?new Date(g.at).toLocaleDateStrin
  const bb='<div class="top"><div class="bb">칠판</div></div>';
  app.innerHTML=`<aside style="background:#a9c6ff;padding-bottom:0">${backBtn}<h1 style="font-size:clamp(42px,4.4vw,56px)">${g.old?esc(when)+'<br>자리':'새 자리가<br>정해졌어요!'}</h1>
  <p class="say" id="say" aria-live="polite"></p>
- <div class="foot" style="margin:0;position:relative;z-index:1">${g.old?'':`<button class="b k lg" data-a="keep" id="keep">이 자리로 확정</button>`}<button class="b" data-a="png">인쇄용 그림 저장</button><button class="b" data-a="flip">${g.flip?'학생 쪽에서 보기':'교탁에서 보기'}</button></div>
+ <div class="foot" style="margin:0;position:relative;z-index:1">${g.old?'':`<button class="b k lg" data-a="keep" id="keep">이 자리로 확정</button>`}${g.old?'':`<button class="b" data-a="hi">첫인사 카드</button><button class="b" data-a="edit" aria-pressed="${!!g.edit}">${g.edit?'자리 바꾸기 끝내기':'선생님: 자리 바꾸기'}</button>`}<button class="b" data-a="png">인쇄용 그림 저장</button><button class="b" data-a="flip">${g.flip?'학생 쪽에서 보기':'교탁에서 보기'}</button></div>
  <svg class="pic" viewBox="0 0 440 420" preserveAspectRatio="xMidYMax meet" style="margin:auto -36px 0;width:calc(100% + 72px);height:min(38vh,360px)" aria-hidden="true">${g.old?'':`<g class="${party?'conf':''}">${bits}</g>`}${chair(16,216,2.4,YEL,'hop',1)+chair(236,216,2.4,PINK,'hop d1')}</svg></aside>
  <main>${g.flip?'':bb}${board(g.ds,g.W,i=>`<button class="seat" id="s${i}" data-a="swap" data-i="${i}"></button>`,g.flip)}${g.flip?bb:''}</main>`;
  g.ids.forEach((_,i)=>rset(i,party));rsay()}
 function rset(i,pop){const g=Gm,b=$('#s'+i);b.className='seat'+(g.sel===i?' sel':'');b.innerHTML=`<div class="in${pop?' drop':''}">${mini(i*3+Math.floor(i/6))}${nm(g.names[i])}</div>`;b.setAttribute('aria-label',`${i+1}번 자리 ${g.names[i]}`);b.setAttribute('aria-pressed',g.sel===i)}
-const rsay=()=>{const g=Gm;$('#say').textContent=g.old?'그날 확정한 자리예요.':g.sel==null?'두 사람을 차례로 누르면 자리를 바꿀 수 있어요.':g.names[g.sel]+', 누구와 바꿀까요?'};
-function swap(i){const g=Gm;if(g.old)return;const s=g.sel;if(s==null)g.sel=i;else{g.sel=null;if(s!==i)for(const a of[g.ids,g.names])[a[s],a[i]]=[a[i],a[s]];rset(s,s!==i);
+const rsay=()=>{const g=Gm;$('#say').textContent=g.old?'그날 확정한 자리예요.':!g.edit?'새 짝에게 반갑게 인사해요!':g.sel==null?'두 사람을 차례로 누르면 자리를 바꿀 수 있어요.':g.names[g.sel]+', 누구와 바꿀까요?'};
+function swap(i){const g=Gm;if(g.old||!g.edit)return;const s=g.sel;if(s==null)g.sel=i;else{g.sel=null;if(s!==i)for(const a of[g.ids,g.names])[a[s],a[i]]=[a[i],a[s]];rset(s,s!==i);
   if(s!==i){const k=$('#keep');k.disabled=false;k.textContent='이 자리로 확정'}}rset(i,s!=null&&s!==i);rsay()}
 function keep(){const g=Gm,rec={at:Date.now(),ds:g.ds.map(d=>({...d})),W:g.W,ids:g.ids.slice(),names:g.names.slice()};
  if(g.saved){S.hist=S.hist.filter(h=>h.at!==g.saved)}g.saved=rec.at;S.hist.unshift(rec);S.hist=S.hist.slice(0,10);save();const b=$('#keep');b.disabled=true;b.textContent='확정했어요';toast('자리를 저장했어요. “지난 자리”에서 다시 볼 수 있어요.')}
+/* 다시 그려도 확정 표시는 그대로. 확정 뒤에 자리를 바꾸면 다시 확정할 수 있다 */
+const redraw=()=>{const g=Gm,k=$('#keep')?.disabled;drawResult(false);if(k){$('#keep').disabled=true;$('#keep').textContent='확정했어요'}};
+const HI=['요즘 가장 재미있는 놀이는 뭐야?','가장 좋아하는 급식 반찬은?','주말에 주로 뭐 하고 놀아?','키우고 싶은 동물이 있어?','가장 좋아하는 색깔은?','하루 동안 투명 인간이 되면 뭐 할래?','가장 자신 있는 과목은?','좋아하는 간식 하나만 고른다면?','가 보고 싶은 나라는 어디야?','요즘 자주 듣는 노래는?','초능력을 하나 고른다면?','가장 좋아하는 계절과 그 이유는?','최근에 가장 크게 웃은 일은?','아침에 일어나서 가장 먼저 하는 일은?','어떤 아이스크림 맛을 좋아해?','커서 해 보고 싶은 일은?','무인도에 하나만 가져간다면?','요즘 잘하고 싶은 것이 있어?'];let hq=[];
+function hi(){if(!hq.length)hq=shuf(HI);show(`<div class="col c" style="align-items:center;padding:12px 0"><h2 id="dt">첫인사 카드</h2><svg viewBox="0 0 220 110" style="height:130px" aria-hidden="true">${chair(16,14,1,BLUE,'l')+chair(128,14,1,PINK,'r')}</svg><p>서로 이름을 부르며 “잘 부탁해!” 하고 물어봐요.</p><p class="flip" style="font:400 clamp(30px,4.4vw,48px)/1.3 var(--big);word-break:keep-all">${hq.pop()}</p><div class="row" style="justify-content:center"><button class="b k lg" data-a="hi">다른 카드</button><button class="b" data-a="close">인사 끝!</button></div></div>`)}
 async function png(){const g=Gm,W=1754,Hh=1240,c=document.createElement('canvas');c.width=W;c.height=Hh;const x=c.getContext('2d');
  try{await document.fonts.load('40px "Bagel Fat One"',g.names.join('')+S.cls+' 자리표칠판')}catch{}
  const F=s=>`${s}px "Bagel Fat One","IBM Plex Sans KR",sans-serif`,rr=(a,b,w,h,r,f,k)=>{x.beginPath();x.roundRect(a,b,w,h,r);if(f){x.fillStyle=f;x.fill()}if(k){x.strokeStyle=k;x.lineWidth=4;x.stroke()}};
@@ -667,10 +585,11 @@ function layout(){const l=S.lay,n=here().length,ds=plan(n),used=ds&&Object.fromE
 
 /* ---------- 선생님 설정 ---------- */
 const hash=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(const c of'seat:'+s){const n=c.codePointAt(0);a=Math.imul(a^n,2654435761);b=Math.imul(b^n,1597334677)}return (a>>>0).toString(36)+(b>>>0).toString(36)};
-function gate(){if(V==='home'&&!dlg.open)askPin()}
-function askPin(){const nw=!S.sec.pin;
+let after;
+function gate(){if(V==='home'&&!dlg.open)askPin(secret)}
+function askPin(f=after){after=f;const nw=!S.sec.pin;
  show(`<form id="pf"><h2 id="dt">선생님 확인</h2><p>${nw?'앞으로 쓸 비밀번호를 정해 주세요. 네 글자 이상이면 돼요.':'비밀번호를 넣어 주세요.'}</p><input type="password" id="pin" autocomplete="off" aria-label="비밀번호"><div class="row"><button class="b k" type="submit">${nw?'정하기':'열기'}</button><button class="b" type="button" data-a="close">닫기</button>${nw?'':'<button class="b s" type="button" data-a="forgot" style="background:none">비밀번호를 잊었어요</button>'}</div></form>`);
- $('#pin').focus();$('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pin').value;if(nw){if(v.length<4)return toast('네 글자 이상 넣어 주세요.');S.sec.pin=hash(v);save();secret()}else if(hash(v)===S.sec.pin)secret();else{$('#pin').value='';toast('비밀번호가 달라요.')}}}
+ $('#pin').focus();$('#pf').onsubmit=e=>{e.preventDefault();const v=$('#pin').value;if(nw){if(v.length<4)return toast('네 글자 이상 넣어 주세요.');S.sec.pin=hash(v);save();after()}else if(hash(v)===S.sec.pin)after();else{$('#pin').value='';toast('비밀번호가 달라요.')}}}
 const PL={front:'맨 앞줄',front2:'앞 두 줄 안',back:'맨 뒷줄',solo:'짝 없이 혼자'},plName=p=>PL[p]||p.slice(1)+'번 자리';
 function check(){const c=S.sec,ids=here().map(k=>k.id),ds=plan(ids.length),nn=p=>p.map(nameOf).join(', ');
  if(!ds)return '자리가 모자라요. 자리 모양을 먼저 바꿔 주세요.';
@@ -686,7 +605,7 @@ function secret(){const c=S.sec,k=act(),n=here().length,pd=plan(n),one=pd?most(p
  <div class="stat${err?' bad':''}">${err?esc(err):c.on?'켜져 있어요. 조건을 모두 지킬 수 있어요.':'꺼져 있어요. 지금은 조건 없이 뽑아요.'}</div>
  ${sec('pair',one?'가까이 앉을 친구':grp?'꼭 같은 모둠이 될 친구':'꼭 짝이 될 친구',sel('pairB','학생',op),p=>nameOf(p[0])+' · '+nameOf(p[1]))}${sec('apart',one?'가까이 앉으면 안 되는 친구':grp?'같은 모둠이 되면 안 되는 친구':'짝이 되면 안 되는 친구',sel('apartB','학생',op),p=>nameOf(p[0])+' · '+nameOf(p[1]))}
  ${sec('place','자리를 정해 줄 친구',sel('placeB','자리',Object.entries(PL).filter(([v])=>v!=='solo'||!one).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')+[...Array(n)].map((_,i)=>`<option value="#${i+1}">${i+1}번 자리</option>`).join('')),p=>nameOf(p[0])+' · '+plName(p[1]))}
- <p class="note">${one?'지금은 한 명씩 앉는 모양이라 짝 대신 앞, 뒤, 옆자리를 기준으로 해요. ':''}2~3쌍 정도만 정해야 자연스러워요. 뽑는 화면에는 아무 표시도 나오지 않아요.</p><p class="note">적용되는 놀이: 랜덤, 같은 물건, 반쪽, 사다리, 폭탄, 왕의 배치. 학생이 자리를 직접 고르거나 순위로 정하는 나머지 놀이에는 적용되지 않아요. 텔레파시는 ‘안 되는 친구’만 피해요. 켜 두면 적용되지 않는 놀이는 “오늘의 방법 뽑기”에서 빠져요.</p><div class="row"><button class="b k lg" data-a="close" style="flex:1">다 됐어요</button><button class="b" data-a="newpin">비밀번호 바꾸기</button></div></div>`);
+ <p class="note">${one?'지금은 한 명씩 앉는 모양이라 짝 대신 앞, 뒤, 옆자리를 기준으로 해요. ':''}2~3쌍 정도만 정해야 자연스러워요. 뽑는 화면에는 아무 표시도 나오지 않아요.</p><p class="note">적용되는 놀이: 랜덤, 같은 물건, 반쪽, 사다리, 폭탄, 룰렛, 경주, 왕의 배치. 점수나 숫자로 순서를 정하는 가장 작은 수, 멈출까 더 갈까에는 적용되지 않아요. 텔레파시는 ‘안 되는 친구’만 피해요. 켜 두면 적용되지 않는 놀이는 “오늘의 방법 뽑기”에서 빠져요.</p><div class="row"><button class="b k lg" data-a="close" style="flex:1">다 됐어요</button><button class="b" data-a="newpin">비밀번호 바꾸기</button></div></div>`);
  if(f&&document.getElementById(f))document.getElementById(f).focus()}
 function sadd(k){const a=$('#'+k+'A').value,b=$('#'+k+'B').value,c=S.sec;if(!a||!b)return toast('두 칸을 모두 골라 주세요.');if(a===b)return toast('서로 다른 친구를 골라 주세요.');
  if(k==='place')c.place=c.place.filter(p=>p[0]!==a);else if(c[k].some(p=>p.includes(a)&&p.includes(b)))return toast('이미 넣었어요.');
@@ -701,10 +620,9 @@ const ACT={...ACT2,tab:b=>{tab=+b.dataset.i;home();$('#tab'+tab).focus()},home,t
  kall:()=>{Gm.seat.forEach((_,i)=>{if(!Gm.open.includes(i)){Gm.open.push(i);kset(i)}});kingUI()},
  card:b=>card(+b.dataset.i),cardr:()=>{const c=Gm.card.map((_,i)=>i).filter(i=>Gm.card[i]==null);card(c[rnd(c.length)])},cardall:()=>{const g=Gm,c=shuf(g.card.map((_,i)=>i).filter(i=>g.card[i]==null));let t=g.card.length-c.length;c.forEach(i=>g.card[i]=g.turn[t++]);g.card.forEach((_,i)=>cset(i));sameUI()},
  lgo:b=>lgo(+b.dataset.i),lall:()=>{$('#foot').querySelector('button').disabled=true;Gm.sets[Gm.b].top.forEach((_,i)=>setTimeout(()=>V==='ladder'&&$('#lt'+i)&&lgo(i),still()?0:i*260))},lnext:()=>{stop();going.clear();Gm.b++;Gm.done=[];drawLadder()},
- bid:b=>bid(+b.dataset.i),ncur:b=>{if(Gm.lock)return;Gm.cur=b.dataset.i;nunUI()},nopen,nrand:()=>{stop();const g=Gm,l=shuf(g.left);g.lock=0;g.ids.forEach((x,i)=>{if(!x)g.ids[i]=l.pop()});g.left=[];g.bid={};nunUI()},
  tmove:b=>{const a=Gm.ans[b.dataset.i],id=b.id;a[Gm.q]=!a[Gm.q];drawTele();document.getElementById(id)?.focus({preventScroll:true})},ttot:b=>{Gm.tot=+b.dataset.i;drawTele()},tlike:b=>{Gm.like=!!b.dataset.i;drawTele()},tq:()=>{const g=Gm;g.qs.push(g.qs.splice(g.q,1)[0]);g.who.forEach(i=>g.ans[i][g.q]=false);drawTele()},tnext:()=>{const g=Gm;g.who.forEach(i=>g.ans[i][g.q]=!!g.ans[i][g.q]);if(++g.q>=g.tot)tmatch();drawTele()},topen,topenall:()=>{const g=Gm;g.open=g.ds.map((_,k)=>k);g.ids.forEach((_,i)=>tset(i));teleUI()},
- rgo,rpick:()=>{Gm.phase='choose';drawRace()},rseat:b=>rseat(+b.dataset.i),rany:()=>{const f=freeSeats();rseat(f[rnd(f.length)])},rrand:()=>{const g=Gm,l=shuf(g.order.slice(g.ids.filter(Boolean).length));freeSeats().forEach(i=>g.ids[i]=l.pop());raceUI()},
- result:()=>result(Gm),swap:b=>swap(+b.dataset.i),keep,png,flip:()=>{Gm.flip=!Gm.flip;const s=Gm.saved;drawResult(false);if(s&&$('#keep')){$('#keep').disabled=true;$('#keep').textContent='확정했어요'}},
+ rgo,rsit:()=>sit(Gm.ids,'캐릭터 경주','#ffcf9a',Gm.ds),vow:b=>begin(b.dataset.g),
+ result:()=>result(Gm),swap:b=>swap(+b.dataset.i),keep,png,flip:()=>{Gm.flip=!Gm.flip;redraw()},hi,edit:()=>{if(Gm.edit){Gm.edit=false;Gm.sel=null;return redraw()}const g=Gm;askPin(()=>{dlg.close();if(Gm===g){g.edit=true;redraw()}})},
  close:()=>dlg.close(),out:b=>{const k=S.kids.find(x=>x.id===b.dataset.i);k.out=k.out===dayKey()?'':dayKey();save();b.setAttribute('aria-pressed',!!k.out)},
  paste,pread:()=>preview(Roster.text($('#ptxt').value)),iapply:apply,kadd:()=>{const k={id:uid(),no:nextNo(),name:uniq('새 친구'),out:'',gone:false};S.kids.push(k);rosterDone();kids();const e=$('#nm-'+k.id);e.focus();e.select()},
  kgone:b=>{S.kids.find(k=>k.id===b.dataset.i).gone=true;save();kids()},kback:b=>{if(act().length>=MAX)return toast(`한 반에 ${MAX}명까지예요.`);const k=S.kids.find(x=>x.id===b.dataset.i);k.name=uniq(k.name,k);k.gone=false;rosterDone();kids()},
@@ -719,16 +637,16 @@ const ACT={...ACT2,tab:b=>{tab=+b.dataset.i;home();$('#tab'+tab).focus()},home,t
  seg:b=>{const k=b.dataset.k,v=b.dataset.v;if(k==='odd')S.lay.odd=v;else{S.lay[k]=+v;fit()}save();layout()},avoid:()=>{S.lay.avoid=!S.lay.avoid;save();layout()},
  desk:b=>{const d=geo().ds[+b.dataset.i],c=S.lay.caps;if(d.cap===0)delete c[d.d];else c[d.d]=d.cap-1;save();layout()},
  son:()=>{S.sec.on=!S.sec.on;save();secret()},sadd:b=>sadd(b.dataset.k),sdel:b=>{S.sec[b.dataset.k].splice(+b.dataset.i,1);save();secret()},
- newpin:()=>{S.sec.pin='';save();askPin()},
+ newpin:()=>{S.sec.pin='';save();askPin(secret)},
  forgot:()=>show(`<div class="col"><h2 id="dt">비밀번호를 지울까요?</h2><p>비밀번호와 함께 정해 둔 조건도 모두 지워져요.</p><div class="row"><button class="b k" data-a="wipe">지우고 새로 정하기</button><button class="b" data-a="close">그만두기</button></div></div>`),
  wipe:()=>{S.sec={on:false,pin:'',pair:[],apart:[],place:[]};save();askPin()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)ACT[b.dataset.a]?.(b)});
-document.addEventListener('input',e=>{const h=e.target.dataset.hint;if(h){S.hints[h]=e.target.value.trim();save()}if(e.target.id==='clsn'){S.cls=e.target.value.trim()||'우리 반';save()}});
+document.addEventListener('input',e=>{if(e.target.id==='clsn'){S.cls=e.target.value.trim()||'우리 반';save()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
  if(d.nm){const k=S.kids.find(x=>x.id===d.nm),v=t.value.trim();if(v)k.name=uniq(v,k);t.value=k.name;save()}
  if(d.no){const k=S.kids.find(x=>x.id===d.no),v=t.value.trim();if(/^\d{1,3}$/.test(v)){if(act().some(x=>x!==k&&x.no===+v))toast(`${+v}번이 이미 있어요. 번호가 겹치지 않게 고쳐 주세요.`);k.no=+v}t.value=k.no??'';save()}
  if(t.id==='rfile'&&t.files[0])try{preview(await Roster.file(t.files[0]))}catch(x){toast(x.message==='xls'?'옛 엑셀 파일이에요. 엑셀에서 .xlsx로 다시 저장해 주세요.':'파일을 읽지 못했어요. .xlsx나 .csv 파일인지 확인해 주세요.')}});
-dlg.addEventListener('close',()=>{document.body.append($('#toast'));dlg.innerHTML='';if(V==='home')home();else if(V==='who')G2.who.ui()});
+dlg.addEventListener('close',()=>{document.body.append($('#toast'));dlg.innerHTML='';if(V==='home')home()});
 
 /* ---------- 시작 ---------- */
 GATE.load();Cloud.start();
