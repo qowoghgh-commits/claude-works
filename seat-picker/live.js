@@ -20,6 +20,7 @@ const css = `
 .lv .pz{height:min(56vh,70vw);max-width:100%;display:block}.lv .bt{display:flex;gap:2.4vmin;align-items:center;justify-content:center;height:36vmin}.lv .bt i{width:9vmin;height:9vmin;border-radius:50%;background:#fff;transition:transform .12s,background-color .12s}.lv .bt i.x{width:3.4vmin;height:3.4vmin;opacity:.7}.lv .bt i.now:not(.x){background:#17151f;transform:scale(1.5)}
 .lv .pic{background:#fff;border-radius:24px;width:min(46vmin,90%);display:block}
 @keyframes lvb{0%,100%{transform:translateY(0) scale(1.04,.96)}45%{transform:translateY(-14px)}}.lv .bob svg{display:block;height:clamp(150px,34vmin,300px)}.lv .bob{animation:lvb 1.4s ease-in-out infinite;transform-origin:50% 100%}
+@media (orientation:landscape){.lv .walk{flex-wrap:nowrap;gap:3vmin}.lv .maze{width:auto;height:min(66vh,100%);flex:0 1 66vh;min-width:0}.lv .keys{flex:none}.lv .keys button{width:clamp(84px,17vmin,190px);height:clamp(84px,17vmin,190px);min-width:0;padding:0}}
 @media (orientation:portrait){.lv .duo{grid-template-columns:1fr}.lv .pad{width:100%}}
 @media (prefers-reduced-motion:reduce){.lv *{animation:none!important;transition:none!important}}`;
 document.head.append(Object.assign(document.createElement('style'), { textContent: css }));
