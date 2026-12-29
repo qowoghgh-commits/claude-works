@@ -8,7 +8,7 @@ const Cloud = {
   live, on(k, f) { L[k] = f; }, isOwner: false,
   async start() {
     if (!live) return L.user({ state: 'out' });
-    firebase.initializeApp(cfg.firebase); auth = firebase.auth(); db = firebase.firestore();
+    firebase.initializeApp(cfg.firebase); auth = firebase.auth(); db = firebase.firestore(); Cloud.warm().catch(() => {});
     auth.onAuthStateChanged(async u => {
       off.forEach(f => f()); off = []; uid = u?.uid || null;
       if (!u) return L.user({ state: 'out' });
@@ -23,9 +23,16 @@ const Cloud = {
       off.push(ref.onSnapshot(s => { const ok = s.exists && s.data().ok === true; if (ok && !entered) { entered = true; enter(me); } else if (!ok) { entered = false; L.user({ state: 'wait', ...me }); } }, L.error));
     });
   },
+  // 로그인 창에 필요한 구글 부품을 미리 받아 둔다. 누른 뒤에 받으면 창이 늦게 열려 브라우저가 막는다
+  ready: false,
+  warm() {
+    const a = auth._delegate, r = a?._popupRedirectResolver; if (!r?._initialize) { Cloud.ready = true; return Promise.resolve(); }
+    return Cloud._w ??= r._initialize(a).then(() => { Cloud.ready = true; }, e => { Cloud._w = null; throw e; });
+  },
   async login(keep) {
     if (!live) { uid = 'demo'; Cloud.isOwner = true; L.user({ state: 'in', name: '체험', email: '' }); return demo.emit(); }
-    await auth.setPersistence(keep ? 'local' : 'session');
+    if (!Cloud.ready) { try { await Promise.race([Cloud.warm(), new Promise((_, n) => setTimeout(n, 20000, 0))]); } catch { throw { code: 'seat/no-google' }; } if (!navigator.userActivation?.isActive) throw { code: 'seat/again' }; }
+    auth.setPersistence(keep ? 'local' : 'session').catch(() => {});
     const p = new firebase.auth.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' }); await auth.signInWithPopup(p);
   },
   async logout() { if (live) await auth.signOut(); else { uid = null; L.user({ state: 'out' }); } },
