@@ -349,7 +349,6 @@ const spots=l=>{const o={};l.forEach((h,ago)=>{if(h.loose)return;let q=0;h.ds.fo
 const met=(kd,ex)=>{const o={};S.hist.filter(h=>kindOf(h.ds)===kd&&h.at!==ex).forEach((h,ago)=>mates(h,(a,b)=>(o[key2(a,b)]??=[]).push({at:h.at,ago})));return o};
 function tally(list=S.hist){const t={p:{},g:{},front:{},back:{}};list.forEach((h,ago)=>{const k=t[kindOf(h.ds)];mates(h,(a,b)=>{const o=k[key2(a,b)]??={n:0,at:h.at,ago};o.n++});
   if(!h.loose){const [f,e]=rows(h.ds);let q=0;if(e-f>1)h.ds.forEach(d=>{for(let i=0;i<d.c;i++){const x=h.ids[q++];if(!x)continue;if(d.y===f)t.front[x]=(t.front[x]||0)+1;else if(d.y+d.h===e)t.back[x]=(t.back[x]||0)+1}})}});return t}
-const lastPairs=()=>{const o=[];if(S.hist[0])mates(S.hist[0],(a,b)=>o.push([a,b]));return o};
 
 /* 미리 정한 자리: 책상 번호-칸 번호 → 학생 */
 const sig=(l=S.lay)=>JSON.stringify([l.shape,l.rows,l.cols,l.per,l.size,l.caps]);
@@ -358,21 +357,21 @@ const mapped=ds=>{const m=S.sec.map,on=new Set(here().map(k=>k.id));return S.sec
 const withFix=(c,seat)=>{const fix={};seat.forEach((x,i)=>{if(x)fix[x]=i});const both=p=>p[0] in fix&&p[1] in fix;return {pair:c.pair.filter(p=>!both(p)),apart:c.apart.filter(p=>!both(p)),place:c.place.filter(p=>!(p[0] in fix)),fix}};
 const rules=ds=>{const c=S.sec.on?S.sec:NONE;return S.sec.on&&S.sec.mapOn?withFix(c,mapped(ds)):c};
 /* 골고루: 조건을 지키는 자리에서 시작해, 두 명씩 바꿔 보며 안 만나 본 친구끼리 앉게 다듬는다 */
-function even(ids,ds,res,c){const n=res.length,ix=Object.fromEntries(ids.map((x,i)=>[x,i])),o=ds.flatMap((d,k)=>Array(d.c).fill(k)),one=most(ds)===1,R=rule(),kd=kindOf(ds),t=tally(recent(R.pair,S.hist.filter(h=>kindOf(h.ds)===kd))),t2=tally(),sp=spots(recent(R.seat)),BIG=1e6,tp=[];
+function even(ids,ds,res,c){const n=res.length,ix=Object.fromEntries(ids.map((x,i)=>[x,i])),o=ds.flatMap((d,k)=>Array(d.c).fill(k)),one=most(ds)===1,R=rule(),kd=kindOf(ds),t=tally(recent(R.pair,S.hist.filter(h=>kindOf(h.ds)===kd))),t2=tally(),sp=spots(recent(R.seat)),BIG=1e8,tp=[];
  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(one?near(ds[o[i]],ds[o[j]]):o[i]===o[j])tp.push([i,j]);
  const M=ids.map(()=>new Float64Array(n)),add=(a,b,v)=>{if(a in ix&&b in ix){M[ix[a]][ix[b]]+=v;M[ix[b]][ix[a]]+=v}};
- if(!one)for(const [p,v] of Object.entries(t[kd]))add(...p.split('|'),100*v.n*v.n+60/(1+v.ago));
+ if(!one&&R.pair!=='0'){const old=t2[kd];for(const [p,v] of Object.entries(old)){const w=t[kd][p];add(...p.split('|'),w?4000*w.n*w.n+2000/(1+w.ago):2500*v.n)}(S.seen||[]).forEach((l,i)=>l.forEach(p=>add(...p.split('|'),1200/(1+i))))}
  c.apart.forEach(p=>add(...p,BIG));const want=c.pair.filter(p=>p[0] in ix&&p[1] in ix).map(p=>p.map(x=>ix[x])),pl=Object.fromEntries(c.place),[f,e]=rows(ds),ys=[...new Set(ds.map(d=>d.y))].sort((a,b)=>a-b);
  const P=ids.map(x=>o.map((k,s)=>{const d=ds[k],p=pl[x];let v=0;if(p&&!(p[0]==='#'?s===+p.slice(1)-1:p==='front'?d.y===f:p==='front2'?ys.indexOf(d.y)<2:p==='back'?d.y+d.h===e:d.c===1))v+=BIG;if(R.rows&&e-f>1)v+=d.y===f?8*(t2.front[x]||0)**2:d.y+d.h===e?8*(t2.back[x]||0)**2:0;for(const z of sp[x]||[])if(z.xy===d.x+','+d.y)v+=70/(1+z.ago);return v}));
  const cost=a=>{let v=0;for(const [i,j] of tp)v+=M[a[i]][a[j]];for(let i=0;i<n;i++)v+=P[a[i]][i];for(const [x,y] of want){const i=a.indexOf(x),j=a.indexOf(y);if(!(one?near(ds[o[i]],ds[o[j]]):o[i]===o[j]))v+=BIG}return v};
  const free=[...Array(n).keys()].filter(i=>!(c.fix&&res[i] in c.fix));let best=res.map(x=>ix[x]),bs=cost(best);
- for(let k=0;k<8;k++){const a=k?(solve(ids,ds,c)||res).map(x=>ix[x]):best.slice();let v=cost(a),go=true;while(go){go=false;for(const i of shuf(free))for(const j of shuf(free)){if(i>=j)continue;[a[i],a[j]]=[a[j],a[i]];const w=cost(a);if(w<v-1e-9){v=w;go=true}else [a[i],a[j]]=[a[j],a[i]]}}if(v<bs){bs=v;best=a.slice()}if(bs<1)break}
+ for(let k=0;k<14&&(k<8||bs>=1200);k++){const a=k?(solve(ids,ds,c)||res).map(x=>ix[x]):best.slice();let v=cost(a),go=true;while(go){go=false;for(const i of shuf(free))for(const j of shuf(free)){if(i>=j)continue;[a[i],a[j]]=[a[j],a[i]];const w=cost(a);if(w<v-1e-9){v=w;go=true}else [a[i],a[j]]=[a[j],a[i]]}}if(v<bs){bs=v;best=a.slice()}if(bs<1)break}
  return best.map(i=>ids[i])}
 /* 선생님이 정해 둔 것이 있으면 모든 놀이의 결과를 거기에 맞춘다 */
 const fixed=()=>{const c=S.sec;return !!(c.on&&(c.mapOn||c.pair.length||c.apart.length||c.place.length))};
 function arrange(con){const ids=here().map(k=>k.id),ds=plan(ids.length);if(!ds)return null;const c=con?.(ds)||rules(ds);
- const R=rule();if(S.hist.length&&(R.pair!=='0'||R.seat!=='0'||R.rows)){const res=solve(ids,ds,c);return res&&{ds,res:even(ids,ds,res,c)}}
- const res=solve(ids,ds,c);return res&&{ds,res}}
+ const R=rule();let res=solve(ids,ds,c);if(!res)return null;if((S.hist.length||S.seen?.length)&&(R.pair!=='0'||R.seat!=='0'||R.rows))res=even(ids,ds,res,c);
+ if(!con&&!S.sec.mapOn&&most(ds)>1){const l=[];mates({ds,ids:res},(a,b)=>l.push(key2(a,b)));S.seen=[l,...(S.seen||[])].slice(0,4)}return{ds,res}}
 
 /* ---------- 화면 조각 ---------- */
 const plainBack=(t='놀이 고르기',a='list')=>`<button class="back" data-a="${a}"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M14 3l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>${t}</button>`,backBtn=`<div class=\"hd\">${plainBack()}<button class=\"b s how\" data-a=\"how\">놀이 방법</button></div>`;
@@ -455,7 +454,7 @@ function play(g){const n=here().length;
  if(!act().length){memo();return}if(n<2)return toast('자리를 뽑으려면 두 명 이상 있어야 해요.');
  if(!plan(n)){layout();return toast(`자리가 모자라요. ${n}명이 앉을 책상을 더 놓아 주세요.`)}
  if(NEED.includes(g)&&lone())return toast('이 놀이는 짝이나 모둠으로 앉을 때 할 수 있어요. 자리 모양을 바꿔 주세요.');
- if((!FREE.includes(g)||fixed())&&!arrange())return toast('이 설정으로는 자리를 정할 수 없어요. 설정을 확인해 주세요.');
+ if((!FREE.includes(g)||fixed())&&!arrange(rules))return toast('이 설정으로는 자리를 정할 수 없어요. 설정을 확인해 주세요.');
  intro(g)}
 /* 놀이를 누르면 방법을 먼저 보여 주고, 다 같이 약속한 뒤 시작한다 */
 function intro(g){stop();V='promise';curG=g;Gm=null;const t=TILES.find(x=>x[0]===g),lv=!!G3[g];app.innerHTML=`<section class="intro"><div class="il" style="background:${IC[g]||CORAL}">${plainBack()}<svg viewBox="${t[3]}" aria-hidden="true">${t[4]}</svg></div><div class="ir"><h1>${t[1]}</h1>${steps(g)}<p class="prom">누구와 앉아도 반갑게 인사하기, 약속!</p><div class="row"><button class="b k lg" data-a="vow" data-g="${g}" id="vow">${lv?'약속! 학생 들어오기':'약속! 시작하기'}</button><span class="note">${lv?'학생 태블릿이 필요해요':'화면만 있으면 돼요'}</span></div></div></section>`;$('#vow').focus({preventScroll:true})}
@@ -576,8 +575,8 @@ function drawTele(){const g=Gm;if(g.open){shell('#ff8fc0','텔레파시 짝꿍',
  say('눈을 감고 하나, 둘, 셋에 손을 들어요. 오른쪽을 고른 친구의 이름을 누르면 옮겨져요.','');
  $('#ext').innerHTML=g.q?'':`<div class="card" style="padding:14px 18px"><div class="step"><span>질문 수</span><div class="seg">${[3,4,5].map(v=>`<button data-a="ttot" data-i="${v}" aria-pressed="${g.tot===v}">${v}</button>`).join('')}</div></div><div class="seg" style="margin-top:8px"><button data-a="tlike" data-i="1" aria-pressed="${g.like}">비슷한 친구끼리</button><button data-a="tlike" data-i="" aria-pressed="${!g.like}">다른 친구끼리</button></div></div>`;
  F([g.q+1<g.tot?'다음 질문':'텔레파시 결과!','tnext',1],['다른 질문으로 바꾸기','tq'])}
-function tmatch(){const g=Gm,fx=fixed()&&arrange();if(fx){g.ds=fx.ds;g.ids=fx.res;g.open=[];return}const ids=g.who,n=ids.length,o=own(g.ds),key=(a,b)=>a<b?a+'|'+b:b+'|'+a,no=new Set((rule().pair!=='0'?lastPairs():[]).map(p=>key(...p))),bad=new Set((S.sec.on?S.sec.apart:[]).map(p=>key(...p)));
- const sc=(a,b)=>{let c=0;for(let q=0;q<g.tot;q++)c+=!!g.ans[a][q]===!!g.ans[b][q];return (g.like?c:g.tot-c)-(no.has(key(a,b))?3:0)-(bad.has(key(a,b))?1000:0)};
+function tmatch(){const g=Gm,fx=fixed()&&arrange();if(fx){g.ds=fx.ds;g.ids=fx.res;g.open=[];return}const ids=g.who,n=ids.length,o=own(g.ds),key=(a,b)=>a<b?a+'|'+b:b+'|'+a,no=rule().pair!=='0'?tally()[kindOf(g.ds)]:{},bad=new Set((S.sec.on?S.sec.apart:[]).map(p=>key(...p)));
+ const sc=(a,b)=>{let c=0;for(let q=0;q<g.tot;q++)c+=!!g.ans[a][q]===!!g.ans[b][q];return (g.like?c:g.tot-c)-(no[key(a,b)]?.n||0)*6-(bad.has(key(a,b))?1000:0)};
  const cell=g.ds.map((_,k)=>o.map((x,i)=>i).filter(i=>o[i]===k));let best=null,bs=-1e9;
  for(let t=0;t<8;t++){const r=shuf(ids),pt=(i,a,skip)=>{let v=0;for(const j of cell[o[i]])if(j!==i&&j!==skip)v+=sc(a,r[j]);return v};let ch=true;
   while(ch){ch=false;for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(o[i]!==o[j]&&pt(i,r[j])+pt(j,r[i])>pt(i,r[i])+pt(j,r[j])){[r[i],r[j]]=[r[j],r[i]];ch=true}}
